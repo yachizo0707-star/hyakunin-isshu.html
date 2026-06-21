@@ -102,6 +102,19 @@ body{font-family:'Noto Sans JP',sans-serif;background:#FDF6E3;color:#3C2A1E;min-
 .result-btn-primary{background:#6B2D2D;color:#FDF6E3}
 .result-btn-secondary{background:#fff;color:#6B2D2D;border:2px solid #E8D5B5}
 
+/* WEAK LIST */
+.weak-wrap{padding:16px;padding-bottom:40px}
+.weak-hd{font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:700;margin-bottom:14px;color:#6B2D2D}
+.weak-empty{text-align:center;padding:40px 20px;color:#7A6050;font-size:.85rem}
+.weak-empty-icon{font-size:2.5rem;margin-bottom:10px}
+.weak-card{background:#fff;border-radius:14px;border:2px solid #E8D5B5;padding:16px;margin-bottom:12px}
+.weak-num{font-size:.68rem;font-weight:700;color:#9B4444;margin-bottom:6px;letter-spacing:1px}
+.weak-poem{font-family:'Noto Serif JP',serif;font-size:.92rem;line-height:1.9;letter-spacing:1px;margin-bottom:4px}
+.weak-kana{font-size:.68rem;color:#7A6050;line-height:1.7;margin-bottom:8px}
+.weak-author{font-size:.7rem;color:#9B4444;font-weight:700;margin-bottom:8px}
+.weak-mean{font-size:.72rem;color:#7A6050;line-height:1.6;background:#FDF6E3;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.weak-del{padding:7px 16px;border:none;border-radius:100px;background:#FEF0E6;color:#9B4444;font-size:.75rem;font-weight:700;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+
 /* COMPLETE */
 .all-done{background:#FFF9F0;border-radius:14px;border:1px solid #E8D5B5;padding:20px;text-align:center;margin-bottom:16px}
 .all-done-icon{font-size:2rem;margin-bottom:8px}
@@ -160,6 +173,14 @@ body{font-family:'Noto Sans JP',sans-serif;background:#FDF6E3;color:#3C2A1E;min-
         </div>
         <div class="mode-badge">入力</div>
       </div>
+      <div class="mode-card" data-mode="weak">
+        <div class="mode-icon" style="background:#FEF0E6">⚠️</div>
+        <div>
+          <div class="mode-title">苦手な歌を復習</div>
+          <div class="mode-desc" id="weak-desc">間違えた歌だけ集めてもう一度挑戦！</div>
+        </div>
+        <div class="mode-badge" id="weak-badge">0首</div>
+      </div>
     </div>
   </div>
 </div>
@@ -174,6 +195,17 @@ body{font-family:'Noto Sans JP',sans-serif;background:#FDF6E3;color:#3C2A1E;min-
   <div class="quiz-body" id="quiz-body"></div>
 </div>
 
+<!-- WEAK LIST PAGE -->
+<div id="pg-weak" style="display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div class="weak-wrap">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button id="weak-back-btn" style="background:#6B2D2D;color:#FDF6E3;border:none;padding:8px 16px;border-radius:100px;font-size:.8rem;font-weight:700;cursor:pointer;min-height:40px;-webkit-tap-highlight-color:transparent">← 戻る</button>
+      <div style="font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:700;color:#6B2D2D">⚠️ 苦手な歌</div>
+    </div>
+    <div id="weak-list"></div>
+  </div>
+</div>
+
 <!-- RESULT PAGE -->
 <div class="result-page" id="pg-result">
   <div class="result-card">
@@ -184,6 +216,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:#FDF6E3;color:#3C2A1E;min-
   </div>
   <div class="result-btns">
     <button class="result-btn result-btn-primary" id="res-retry">もう一度挑戦する</button>
+    <button class="result-btn result-btn-secondary" id="res-weak">⚠️ 苦手な歌を復習する</button>
     <button class="result-btn result-btn-secondary" id="res-home">ホームに戻る</button>
   </div>
 </div>
@@ -257,7 +290,16 @@ var store={
   set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 };
 var clearedNums=new Set(JSON.parse(store.get('hyaku-cleared')||'[]'));
+var weakNums=new Set(JSON.parse(store.get('hyaku-weak')||'[]'));
 function saveCleared(){store.set('hyaku-cleared',JSON.stringify(Array.from(clearedNums)));}
+function saveWeak(){store.set('hyaku-weak',JSON.stringify(Array.from(weakNums)));}
+function updateWeakBadge(){
+  var n=weakNums.size;
+  var badge=document.getElementById('weak-badge');
+  var desc=document.getElementById('weak-desc');
+  if(badge)badge.textContent=n+'首';
+  if(desc)desc.textContent=n>0?n+'首の苦手な歌がたまっています':'間違えた歌だけ集めてもう一度挑戦！';
+}
 
 function updateRing(){
   var n=clearedNums.size;
@@ -266,6 +308,7 @@ function updateRing(){
   document.getElementById('ring-fill').style.strokeDashoffset=off;
 }
 updateRing();
+updateWeakBadge();
 
 // ===== QUIZ STATE =====
 var currentMode='';
@@ -282,14 +325,14 @@ function shuffle(arr){
 
 // ===== NAVIGATION =====
 function showPage(id){
-  ['pg-home','pg-quiz','pg-result'].forEach(function(p){
+  ['pg-home','pg-quiz','pg-result','pg-weak'].forEach(function(p){
     var el=document.getElementById(p);
-    if(p==='pg-home'){el.style.display=(p===id?'block':'none');}
+    if(!el)return;
+    if(p==='pg-home'||p==='pg-weak'){el.style.display=(p===id?'block':'none');}
+    else if(p==='pg-result'){el.style.display=(p===id?'block':'none');el.classList.toggle('on',p===id);}
     else{el.style.display=(p===id?'flex':'none');el.classList.toggle('on',p===id);}
   });
-  var rp=document.getElementById('pg-result');
-  rp.classList.toggle('on',id==='pg-result');
-  rp.style.display=(id==='pg-result'?'block':'none');
+  if(id==='pg-home'){updateWeakBadge();}
 }
 
 // HOME
@@ -300,11 +343,23 @@ document.querySelectorAll('.mode-card').forEach(function(c){
 });
 
 function startQuiz(mode){
+  if(mode==='weak'){
+    showWeakList();return;
+  }
   currentMode=mode;
-  quizOrder=shuffle(poems.map(function(_,i){return i}));
+  // For weak-kami, weak-shimo, weak-fill modes, filter to weak poems only
+  var isWeakMode=mode.indexOf('weak-')===0;
+  var actualMode=isWeakMode?mode.replace('weak-',''):mode;
+  currentMode=actualMode;
+  if(isWeakMode){
+    var weakPoems=poems.filter(function(p){return weakNums.has(p.num)});
+    quizOrder=shuffle(weakPoems.map(function(p){return poems.indexOf(p)}));
+  } else {
+    quizOrder=shuffle(poems.map(function(_,i){return i}));
+  }
   quizIdx=0;score=0;answered=false;
   var titles={kami:'上の句 → 下の句',shimo:'下の句 → 上の句',fill:'穴埋め問題'};
-  document.getElementById('quiz-title').textContent=titles[mode];
+  document.getElementById('quiz-title').textContent=(isWeakMode?'⚠️ 苦手復習：':'')+titles[actualMode];
   showPage('pg-quiz');
   renderQuiz();
 }
@@ -380,8 +435,13 @@ function renderChoice(poem,prog){
         b.classList.add('disabled');
         if(b.getAttribute('data-correct')==='1')b.classList.add('correct');
       });
-      if(!correct){btn.classList.add('wrong');}
-      else{score++;clearedNums.add(poem.num);saveCleared();}
+      if(!correct){
+        btn.classList.add('wrong');
+        weakNums.add(poem.num);saveWeak();
+      } else {
+        score++;clearedNums.add(poem.num);saveCleared();
+        weakNums.delete(poem.num);saveWeak();
+      }
       var fb=document.getElementById('feedback');
       document.getElementById('fb-result').textContent=correct?'🎉 正解！':'✗ 不正解';
       document.getElementById('fb-result').className='fb-result '+(correct?'ok':'ng');
@@ -439,7 +499,12 @@ function renderFill(poem,prog){
     var correct=val===ansNorm||val===answer.replace(/\s/g,'');
     answered=true;
     inp.classList.add(correct?'ok':'ng');
-    if(correct){score++;clearedNums.add(poem.num);saveCleared();}
+    if(correct){
+      score++;clearedNums.add(poem.num);saveCleared();
+      weakNums.delete(poem.num);saveWeak();
+    } else {
+      weakNums.add(poem.num);saveWeak();
+    }
     var fb=document.getElementById('feedback');
     document.getElementById('fb-result').textContent=correct?'🎉 正解！':'✗ 不正解';
     document.getElementById('fb-result').className='fb-result '+(correct?'ok':'ng');
@@ -453,18 +518,72 @@ function renderFill(poem,prog){
   document.getElementById('fill-input').addEventListener('keydown',function(e){if(e.key==='Enter')checkFill();});
 }
 
+// ===== WEAK LIST =====
+function showWeakList(){
+  var el=document.getElementById('weak-list');
+  if(weakNums.size===0){
+    el.innerHTML='<div class="weak-empty"><div class="weak-empty-icon">🎉</div><div>苦手な歌はまだありません！<br>クイズに挑戦して間違えた歌が<br>ここに集まります。</div></div>';
+  } else {
+    var weakPoems=poems.filter(function(p){return weakNums.has(p.num)});
+    var html='<div style="font-size:.8rem;color:#7A6050;margin-bottom:14px;font-weight:700">苦手な歌：'+weakPoems.length+'首</div>';
+    // Mode selector
+    html+='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">'
+      +'<button class="mode-card" data-mode="weak-kami" style="padding:12px 14px">'
+      +'<div class="mode-icon" style="background:#FEF0E6;width:40px;height:40px;font-size:1.2rem;flex:0 0 40px;border-radius:10px">📖</div>'
+      +'<div><div class="mode-title" style="font-size:.88rem">上の句→下の句で復習</div></div>'
+      +'<div class="mode-badge">4択</div></button>'
+      +'<button class="mode-card" data-mode="weak-shimo" style="padding:12px 14px">'
+      +'<div class="mode-icon" style="background:#F0F6FE;width:40px;height:40px;font-size:1.2rem;flex:0 0 40px;border-radius:10px">📜</div>'
+      +'<div><div class="mode-title" style="font-size:.88rem">下の句→上の句で復習</div></div>'
+      +'<div class="mode-badge">4択</div></button>'
+      +'<button class="mode-card" data-mode="weak-fill" style="padding:12px 14px">'
+      +'<div class="mode-icon" style="background:#F0FDF4;width:40px;height:40px;font-size:1.2rem;flex:0 0 40px;border-radius:10px">✏️</div>'
+      +'<div><div class="mode-title" style="font-size:.88rem">穴埋めで復習</div></div>'
+      +'<div class="mode-badge">入力</div></button>'
+      +'</div>';
+    html+='<div style="font-size:.75rem;font-weight:700;color:#6B2D2D;margin-bottom:10px">📋 苦手な歌の一覧</div>';
+    weakPoems.forEach(function(p){
+      html+='<div class="weak-card">'
+        +'<div class="weak-num">第'+p.num+'番 ｜ '+p.author+'</div>'
+        +'<div class="weak-poem">'+p.kami+'<br>'+p.shimo+'</div>'
+        +'<div class="weak-kana">'+p.kamiK+'<br>'+p.shimoK+'</div>'
+        +'<div class="weak-mean">'+p.mean+'</div>'
+        +'<button class="weak-del" data-num="'+p.num+'">✓ 覚えた！リストから削除</button>'
+        +'</div>';
+    });
+    el.innerHTML=html;
+    // Mode card events inside weak list
+    el.querySelectorAll('.mode-card[data-mode]').forEach(function(c){
+      c.addEventListener('click',function(){startQuiz(c.getAttribute('data-mode'));});
+    });
+    // Delete button events
+    el.querySelectorAll('.weak-del').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var num=parseInt(btn.getAttribute('data-num'));
+        weakNums.delete(num);saveWeak();
+        showWeakList();updateWeakBadge();
+      });
+    });
+  }
+  showPage('pg-weak');
+}
+
+document.getElementById('weak-back-btn').addEventListener('click',function(){showPage('pg-home');});
+
 // ===== RESULT =====
 function showResult(){
   var pct=Math.round(score/poems.length*100);
   document.getElementById('res-emoji').textContent=pct>=80?'🎴':pct>=50?'📖':'📜';
   document.getElementById('res-title').textContent=pct>=80?'素晴らしい！':pct>=50?'よくできました':'もう一度挑戦！';
-  document.getElementById('res-score').textContent=score+' / '+poems.length;
-  document.getElementById('res-sub').textContent='正答率 '+pct+'% ｜ お疲れさまでした';
+  document.getElementById('res-score').textContent=score+' / '+quizOrder.length;
+  var weakMsg=weakNums.size>0?' ｜ 苦手：'+weakNums.size+'首':'';
+  document.getElementById('res-sub').textContent='正答率 '+pct+'%'+weakMsg+' ｜ お疲れさまでした';
   showPage('pg-result');
-  updateRing();
+  updateRing();updateWeakBadge();
 }
 
 document.getElementById('res-retry').addEventListener('click',function(){startQuiz(currentMode);});
+document.getElementById('res-weak').addEventListener('click',function(){showWeakList();});
 document.getElementById('res-home').addEventListener('click',function(){showPage('pg-home');updateRing();});
 
 // Init
