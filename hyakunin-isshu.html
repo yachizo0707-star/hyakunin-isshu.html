@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>百人一首クイズ 46〜100番</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#FDF6E3;color:#3C2A1E;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.hdr{background:#6B2D2D;color:#FDF6E3;padding:14px 16px;text-align:center;flex-shrink:0}
+.hdr h1{font-family:'Noto Serif JP',serif;font-size:1.15rem;font-weight:700;letter-spacing:2px}
+.hdr p{font-size:.72rem;opacity:.8;margin-top:3px}
+
+/* HOME */
+.home{padding:20px 16px;padding-bottom:40px}
+.home-hero{background:linear-gradient(135deg,#6B2D2D,#9B4444);border-radius:16px;padding:24px 20px;color:#FDF6E3;text-align:center;margin-bottom:20px}
+.home-hero h2{font-family:'Noto Serif JP',serif;font-size:1.3rem;font-weight:700;margin-bottom:8px;letter-spacing:2px}
+.home-hero p{font-size:.8rem;opacity:.85;line-height:1.7}
+.score-ring{display:flex;justify-content:center;margin:16px 0 8px}
+.ring{position:relative;width:90px;height:90px}
+.ring svg{transform:rotate(-90deg)}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-family:'Noto Serif JP',serif;font-size:1.3rem;font-weight:700;color:#FDF6E3}
+.ring-sub{font-size:.6rem;color:rgba(253,246,227,.7);font-weight:700}
+.mode-cards{display:flex;flex-direction:column;gap:12px}
+.mode-card{background:#fff;border-radius:14px;padding:18px 16px;border:2px solid #E8D5B5;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 2px 8px rgba(107,45,45,.08);-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.mode-card:active{transform:scale(.98)}
+.mode-icon{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:0 0 54px}
+.mode-title{font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:700;margin-bottom:3px;color:#3C2A1E}
+.mode-desc{font-size:.72rem;color:#7A6050;line-height:1.4}
+.mode-badge{margin-left:auto;font-size:.68rem;font-weight:700;color:#9B4444;background:#FEF0E6;padding:3px 10px;border-radius:100px;white-space:nowrap}
+
+/* QUIZ */
+.quiz-page{display:none;flex-direction:column;height:100%}
+.quiz-page.on{display:flex}
+.quiz-hdr{background:#6B2D2D;color:#FDF6E3;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.back-btn{background:rgba(255,255,255,.2);border:none;color:#FDF6E3;padding:6px 12px;border-radius:100px;font-size:.78rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:36px}
+.quiz-title{font-family:'Noto Serif JP',serif;font-size:.9rem;font-weight:700;flex:1;text-align:center}
+.quiz-progress{font-size:.72rem;opacity:.8}
+.quiz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 80px}
+
+/* PROGRESS BAR */
+.prog-wrap{margin-bottom:16px}
+.prog-bar{background:#E8D5B5;border-radius:100px;height:6px;overflow:hidden}
+.prog-fill{height:100%;background:#9B4444;border-radius:100px;transition:width .4s}
+.prog-label{font-size:.68rem;color:#7A6050;margin-top:4px;text-align:right}
+
+/* POEM CARD */
+.poem-card{background:linear-gradient(135deg,#6B2D2D,#8B3A3A);border-radius:16px;padding:22px 20px;color:#FDF6E3;margin-bottom:18px;text-align:center}
+.poem-num{font-size:.68rem;font-weight:700;opacity:.7;letter-spacing:1px;margin-bottom:8px}
+.poem-author{font-size:.75rem;opacity:.8;margin-bottom:12px}
+.poem-text{font-family:'Noto Serif JP',serif;font-size:1.15rem;font-weight:700;line-height:1.9;letter-spacing:1.5px}
+.poem-kana{font-size:.72rem;opacity:.75;margin-top:8px;line-height:1.8;letter-spacing:.5px}
+.poem-question{background:rgba(255,255,255,.15);border-radius:10px;padding:8px 14px;font-size:.8rem;font-weight:700;display:inline-block;margin-top:10px}
+
+/* CHOICES */
+.choices{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.choice{background:#fff;border:2px solid #E8D5B5;border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;font-family:'Noto Serif JP',serif;font-size:.95rem;font-weight:700;line-height:1.7;letter-spacing:.5px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s;min-height:56px}
+.choice:active{transform:scale(.99)}
+.choice.correct{background:#F0FDF4;border-color:#10B981;color:#065F46}
+.choice.wrong{background:#FEF2F2;border-color:#EF4444;color:#991B1B}
+.choice.disabled{opacity:.6;pointer-events:none}
+.choice-kana{font-size:.68rem;color:#7A6050;margin-top:4px;font-family:'Noto Sans JP',sans-serif;font-weight:400}
+.choice.correct .choice-kana{color:#065F46}
+.choice.wrong .choice-kana{color:#991B1B}
+
+/* FEEDBACK */
+.feedback{display:none;background:#fff;border-radius:14px;border:1px solid #E8D5B5;padding:16px;margin-bottom:16px}
+.feedback.on{display:block}
+.fb-result{font-size:.95rem;font-weight:700;margin-bottom:8px}
+.fb-result.ok{color:#10B981}
+.fb-result.ng{color:#EF4444}
+.fb-full{font-family:'Noto Serif JP',serif;font-size:.9rem;line-height:2;letter-spacing:1px;color:#3C2A1E;background:#FDF6E3;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.fb-mean{font-size:.75rem;color:#7A6050;line-height:1.7}
+.next-btn{width:100%;padding:14px;background:#6B2D2D;color:#FDF6E3;border:none;border-radius:12px;font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:52px}
+
+/* FILL IN */
+.fill-card{background:#fff;border-radius:14px;border:1px solid #E8D5B5;padding:16px;margin-bottom:16px}
+.fill-label{font-size:.72rem;font-weight:700;color:#9B4444;margin-bottom:10px;letter-spacing:1px}
+.fill-poem{font-family:'Noto Serif JP',serif;font-size:1rem;line-height:2;letter-spacing:1px;margin-bottom:12px;color:#3C2A1E}
+.fill-blank{display:inline-block;border-bottom:2px solid #9B4444;min-width:80px;vertical-align:bottom}
+.fill-input{width:100%;border:2px solid #E8D5B5;border-radius:10px;padding:12px 14px;font-family:'Noto Serif JP',serif;font-size:16px;font-weight:700;outline:none;color:#3C2A1E;background:#FDF6E3;-webkit-appearance:none;letter-spacing:1px}
+.fill-input:focus{border-color:#9B4444}
+.fill-input.ok{border-color:#10B981;background:#F0FDF4;color:#065F46}
+.fill-input.ng{border-color:#EF4444;background:#FEF2F2;color:#991B1B}
+.fill-hint{font-size:.68rem;color:#7A6050;margin-top:5px}
+.fill-check-btn{width:100%;padding:12px;background:#6B2D2D;color:#FDF6E3;border:none;border-radius:10px;font-family:'Noto Serif JP',serif;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:12px;min-height:48px;-webkit-tap-highlight-color:transparent}
+
+/* RESULT */
+.result-page{display:none;padding:20px 16px;padding-bottom:40px}
+.result-page.on{display:block}
+.result-card{background:linear-gradient(135deg,#6B2D2D,#8B3A3A);border-radius:20px;padding:28px 20px;color:#FDF6E3;text-align:center;margin-bottom:20px}
+.result-emoji{font-size:3rem;margin-bottom:12px}
+.result-title{font-family:'Noto Serif JP',serif;font-size:1.4rem;font-weight:700;margin-bottom:8px;letter-spacing:2px}
+.result-score{font-size:2rem;font-weight:700;font-family:'Noto Serif JP',serif;margin-bottom:6px}
+.result-sub{font-size:.8rem;opacity:.85}
+.result-btns{display:flex;flex-direction:column;gap:10px}
+.result-btn{padding:14px;border-radius:12px;border:none;font-family:'Noto Serif JP',serif;font-size:1rem;font-weight:700;cursor:pointer;min-height:52px;-webkit-tap-highlight-color:transparent}
+.result-btn-primary{background:#6B2D2D;color:#FDF6E3}
+.result-btn-secondary{background:#fff;color:#6B2D2D;border:2px solid #E8D5B5}
+
+/* COMPLETE */
+.all-done{background:#FFF9F0;border-radius:14px;border:1px solid #E8D5B5;padding:20px;text-align:center;margin-bottom:16px}
+.all-done-icon{font-size:2rem;margin-bottom:8px}
+.all-done-text{font-family:'Noto Serif JP',serif;font-size:.9rem;line-height:1.7;color:#6B2D2D}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>🎴 百人一首クイズ</h1>
+  <p>46番〜100番 ｜ 55首</p>
+</div>
+
+<!-- HOME -->
+<div id="pg-home" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+  <div class="home">
+    <div class="home-hero">
+      <h2>百人一首に挑戦！</h2>
+      <p>46番〜100番の55首を<br>3つのモードで覚えよう</p>
+      <div class="score-ring">
+        <div class="ring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle fill="none" stroke="rgba(253,246,227,.2)" stroke-width="7" cx="45" cy="45" r="36"/>
+            <circle id="ring-fill" fill="none" stroke="#F59E0B" stroke-width="7" cx="45" cy="45" r="36"
+              stroke-dasharray="226" stroke-dashoffset="226" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-label">
+            <span class="ring-num" id="ring-num">0</span>
+            <span class="ring-sub">/ 55</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mode-cards">
+      <div class="mode-card" data-mode="kami">
+        <div class="mode-icon" style="background:#FEF0E6">📖</div>
+        <div>
+          <div class="mode-title">上の句 → 下の句</div>
+          <div class="mode-desc">上の句を読んで、正しい下の句を4択から選ぼう</div>
+        </div>
+        <div class="mode-badge">4択</div>
+      </div>
+      <div class="mode-card" data-mode="shimo">
+        <div class="mode-icon" style="background:#F0F6FE">📜</div>
+        <div>
+          <div class="mode-title">下の句 → 上の句</div>
+          <div class="mode-desc">下の句を読んで、正しい上の句を4択から選ぼう</div>
+        </div>
+        <div class="mode-badge">4択</div>
+      </div>
+      <div class="mode-card" data-mode="fill">
+        <div class="mode-icon" style="background:#F0FDF4">✏️</div>
+        <div>
+          <div class="mode-title">穴埋め問題</div>
+          <div class="mode-desc">空欄に入る言葉を入力して答えよう</div>
+        </div>
+        <div class="mode-badge">入力</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="quiz-page" id="pg-quiz">
+  <div class="quiz-hdr">
+    <button class="back-btn" id="back-btn">← 戻る</button>
+    <div class="quiz-title" id="quiz-title">上の句 → 下の句</div>
+    <div class="quiz-progress" id="quiz-progress">1 / 55</div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+<!-- RESULT PAGE -->
+<div class="result-page" id="pg-result">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🎴</div>
+    <div class="result-title" id="res-title">結果発表</div>
+    <div class="result-score" id="res-score">0 / 55</div>
+    <div class="result-sub" id="res-sub">お疲れさまでした</div>
+  </div>
+  <div class="result-btns">
+    <button class="result-btn result-btn-primary" id="res-retry">もう一度挑戦する</button>
+    <button class="result-btn result-btn-secondary" id="res-home">ホームに戻る</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ===== DATA: 百人一首 46〜100 =====
+var poems=[
+  {num:46,author:'曾禰好忠',kami:'由良の門を 渡る舟人 かぢを絶え',shimo:'ゆくへも知らぬ 恋の道かな',kamiK:'ゆらのとを わたるふなびと かぢをたえ',shimoK:'ゆくへもしらぬ こひのみちかな',mean:'由良の瀬戸を渡る舟人が、櫂をなくして行方もわからずに漂うように、私の恋もどこへ行くのかわからない。'},
+  {num:47,author:'恵慶法師',kami:'八重むぐら しげれる宿の さびしきに',shimo:'人こそ見えね 秋は来にけり',kamiK:'やへむぐら しげれるやどの さびしきに',shimoK:'ひとこそみえね あきはきにけり',mean:'八重葎が茂りに茂った荒れ果てた家は寂しいが、人こそ来ないけれど、秋はやって来たことだ。'},
+  {num:48,author:'源重之',kami:'風をいたみ 岩うつ波の おのれのみ',shimo:'くだけてものを 思ふころかな',kamiK:'かぜをいたみ いはうつなみの おのれのみ',shimoK:'くだけてものを おもふころかな',mean:'風が激しいので岩に打ち寄せる波が自分だけ砕け散るように、私だけが心砕けて物思いをするこのごろだ。'},
+  {num:49,author:'大中臣能宣',kami:'みかきもり 衛士のたく火の 夜はもえ',shimo:'昼は消えつつ ものをこそ思へ',kamiK:'みかきもり ゑじのたくひの よるはもえ',shimoK:'ひるはきえつつ ものをこそおもへ',mean:'御垣守の衛士がたく火が、夜は燃えて昼は消えるように、私も夜は恋の思いに燃え、昼は消え入るように物思いをすることだ。'},
+  {num:50,author:'藤原義孝',kami:'君がため 惜しからざりし 命さへ',shimo:'長くもがなと 思ひけるかな',kamiK:'きみがため をしからざりし いのちさへ',shimoK:'ながくもがなと おもひけるかな',mean:'あなたのためならば惜しくないと思っていたこの命さえ、あなたに逢えた今は、長くあってほしいと思うことだよ。'},
+  {num:51,author:'藤原実方',kami:'かくとだに えやはいぶきの さしも草',shimo:'さしも知らじな 燃ゆる思ひを',kamiK:'かくとだに えやはいぶきの さしもぐさ',shimoK:'さしもしらじな もゆるおもひを',mean:'これほどまでに思っているとさえ、あなたに言うことができない。伊吹山のさしも草のように燃える私の恋心を、あなたはきっと知らないでしょう。'},
+  {num:52,author:'藤原道信',kami:'明けぬれば 暮るるものとは 知りながら',shimo:'なほ恨めしき 朝ぼらけかな',kamiK:'あけぬれば くるるものとは しりながら',shimoK:'なほうらめしき あさぼらけかな',mean:'夜が明ければまた暮れるものだとわかっていながら、それでも恨めしく思われる夜明けだことよ。'},
+  {num:53,author:'右大将道綱母',kami:'嘆きつつ ひとり寝る夜の 明くる間は',shimo:'いかに久しき ものとかは知る',kamiK:'なげきつつ ひとりぬるよの あくるまは',shimoK:'いかにひさしき ものとかはしる',mean:'嘆きながら一人で寝る夜の、夜明けまでの時間がどれほど長いか、あなたはおわかりでしょうか。'},
+  {num:54,author:'儀同三司母',kami:'忘れじの 行く末までは かたければ',shimo:'今日を限りの 命ともがな',kamiK:'わすれじの ゆくすゑまでは かたければ',shimoK:'けふをかぎりの いのちともがな',mean:'忘れないというお言葉を末永く信じることは難しいので、いっそのこと今日を限りの命であってほしい。'},
+  {num:55,author:'大納言公任',kami:'滝の音は 絶えて久しく なりぬれど',shimo:'名こそ流れて なほ聞こえけれ',kamiK:'たきのおとは たえてひさしく なりぬれど',shimoK:'なこそながれて なほきこえけれ',mean:'滝の音は絶えてから長い年月がたったが、その名声だけは今も人々に伝わって聞こえていることだ。'},
+  {num:56,author:'和泉式部',kami:'あらざらむ この世のほかの 思ひ出に',shimo:'今ひとたびの 逢ふこともがな',kamiK:'あらざらむ このよのほかの おもひでに',shimoK:'いまひとたびの あふこともがな',mean:'もうすぐ死んでしまうだろう私の、この世の名残に、もう一度あなたに逢いたいものだ。'},
+  {num:57,author:'紫式部',kami:'めぐり逢ひて 見しやそれとも わかぬ間に',shimo:'雲がくれにし 夜半の月かな',kamiK:'めぐりあひて みしやそれとも わかぬまに',shimoK:'くもがくれにし よはのつきかな',mean:'久しぶりに逢えたのに、あなたかどうかもわからぬうちに、雲に隠れてしまった夜中の月のように、帰ってしまったことだ。'},
+  {num:58,author:'大弐三位',kami:'有馬山 猪名の笹原 風吹けば',shimo:'いでそよ人を 忘れやはする',kamiK:'ありまやま いなのささはら かぜふけば',shimoK:'いでそよひとを わすれやはする',mean:'有馬山の猪名の笹原に風が吹くと、さらさらと音がするように、そうですとも、あなたのことを忘れるものですか。'},
+  {num:59,author:'赤染衛門',kami:'やすらはで 寝なましものを さよ更けて',shimo:'かたぶくまでの 月を見しかな',kamiK:'やすらはで ねなましものを さよふけて',shimoK:'かたぶくまでの つきをみしかな',mean:'ためらわずに寝てしまえばよかったものを、夜が更けて西に傾くまでの月を、あなたを待ちながら見ていたことだ。'},
+  {num:60,author:'小式部内侍',kami:'大江山 いく野の道の 遠ければ',shimo:'まだふみも見ず 天の橋立',kamiK:'おほえやま いくののみちの とほければ',shimoK:'まだふみもみず あまのはしだて',mean:'大江山を越え、生野を通る道は遠いので、丹後の天の橋立にはまだ足を踏み入れてもいないし、母からの手紙も見ていません。'},
+  {num:61,author:'伊勢大輔',kami:'いにしへの 奈良の都の 八重桜',shimo:'けふ九重に 匂ひぬるかな',kamiK:'いにしへの ならのみやこの やへざくら',shimoK:'けふここのへに にほひぬるかな',mean:'昔の奈良の都の八重桜が、今日は九重の宮中で美しく咲き匂っていることだ。'},
+  {num:62,author:'清少納言',kami:'夜をこめて 鳥のそら音は はかるとも',shimo:'よに逢坂の 関は許さじ',kamiK:'よをこめて とりのそらねは はかるとも',shimoK:'よにあふさかの せきはゆるさじ',mean:'夜の深いうちに鶏の鳴き真似をして関を開けさせようとしても、逢坂の関はけっして許しませんよ。'},
+  {num:63,author:'左京大夫道雅',kami:'今はただ 思ひ絶えなむ とばかりを',shimo:'人づてならで 言ふよしもがな',kamiK:'いまはただ おもひたえなむ とばかりを',shimoK:'ひとづてならで いふよしもがな',mean:'今はもうあきらめようと、ただその一言だけを、人を介せずに直接伝える方法があってほしいものだ。'},
+  {num:64,author:'権中納言定頼',kami:'朝ぼらけ 宇治の川霧 たえだえに',shimo:'あらはれわたる 瀬々の網代木',kamiK:'あさぼらけ うぢのかはぎり たえだえに',shimoK:'あらはれわたる せぜのあじろぎ',mean:'夜明けに宇治川の川霧がたえたえに途切れ、しだいに姿を現してくる、あちらこちらの瀬の網代木よ。'},
+  {num:65,author:'相模',kami:'恨みわび ほさぬ袖だに あるものを',shimo:'恋に朽ちなむ 名こそ惜しけれ',kamiK:'うらみわび ほさぬそでだに あるものを',shimoK:'こひにくちなむ なこそをしけれ',mean:'恨みに泣きぬれて、乾く間もない袖さえあるというのに、恋のために朽ちてしまうであろう名声こそが惜しい。'},
+  {num:66,author:'前大僧正行尊',kami:'もろともに あはれと思へ 山桜',shimo:'花よりほかに 知る人もなし',kamiK:'もろともに あはれとおもへ やまざくら',shimoK:'はなよりほかに しるひともなし',mean:'山桜よ、ともに心を動かしておくれ。この山奥では、花のほかに私を知る人もないのだから。'},
+  {num:67,author:'周防内侍',kami:'春の夜の 夢ばかりなる 手枕に',shimo:'かひなく立たむ 名こそ惜しけれ',kamiK:'はるのよの ゆめばかりなる たまくらに',shimoK:'かひなくたたむ なこそをしけれ',mean:'春の夜の夢のようにはかない手枕のために、何のかいもなく立つ噂こそが惜しい。'},
+  {num:68,author:'三条院',kami:'心にも あらで憂き世に ながらへば',shimo:'恋しかるべき 夜半の月かな',kamiK:'こころにも あらでうきよに ながらへば',shimoK:'こひしかるべき よはのつきかな',mean:'本意でもなく、この憂き世に生き長らえるならば、恋しく思い出されるだろう、今夜の月よ。'},
+  {num:69,author:'能因法師',kami:'嵐吹く 三室の山の もみぢ葉は',shimo:'竜田の川の 錦なりけり',kamiK:'あらしふく みむろのやまの もみぢばは',shimoK:'たつたのかはの にしきなりけり',mean:'嵐が吹く三室山の紅葉の葉は、竜田川に散り流れて、まるで錦のようだ。'},
+  {num:70,author:'良暹法師',kami:'さびしさに 宿を立ち出でて ながむれば',shimo:'いづくも同じ 秋の夕暮れ',kamiK:'さびしさに やどをたちいでて ながむれば',shimoK:'いづくもおなじ あきのゆふぐれ',mean:'寂しさに耐えかねて宿を出て眺めると、どこも同じように寂しい秋の夕暮れであることだ。'},
+  {num:71,author:'大納言経信',kami:'夕されば 門田の稲葉 おとづれて',shimo:'蘆のまろやに 秋風ぞ吹く',kamiK:'ゆふされば かどたのいなば おとづれて',shimoK:'あしのまろやに あきかぜぞふく',mean:'夕方になると、門田の稲葉をそよがせて訪れるように、蘆葺きのあばら家に秋風が吹いてくる。'},
+  {num:72,author:'祐子内親王家紀伊',kami:'音に聞く 高師の浜の あだ波は',shimo:'かけじや袖の ぬれもこそすれ',kamiK:'おとにきく たかしのはまの あだなみは',shimoK:'かけじやそでの ぬれもこそすれ',mean:'噂に聞く高師の浜の徒波は、かけないようにしよう。袖が濡れてしまうといけないから。（浮気な人には近づかないようにしよう。）'},
+  {num:73,author:'権中納言匡房',kami:'高砂の 尾上の桜 咲きにけり',shimo:'外山の霞 立たずもあらなむ',kamiK:'たかさごの をのへのさくら さきにけり',shimoK:'とやまのかすみ たたずもあらなむ',mean:'高砂の峰の桜が咲いた。里近くの山のかすみよ、立ちこめないでほしい。桜が隠れてしまうから。'},
+  {num:74,author:'源俊頼',kami:'憂かりける 人を初瀬の 山おろしよ',shimo:'はげしかれとは 祈らぬものを',kamiK:'うかりける ひとをはつせの やまおろしよ',shimoK:'はげしかれとは いのらぬものを',mean:'つれない人が心変わりするように初瀬の観音に祈ったが、山から吹き下ろす風のようにより激しくなれと祈ったわけではないのに。'},
+  {num:75,author:'藤原基俊',kami:'契りおきし させもが露を 命にて',shimo:'あはれ今年の 秋もいぬめり',kamiK:'ちぎりおきし させもがつゆを いのちにて',shimoK:'あはれことしの あきもいぬめり',mean:'お約束くださったさせも草の露のような言葉を頼みにして待っていたが、ああ、今年の秋もむなしく過ぎ去っていくようだ。'},
+  {num:76,author:'法性寺入道前関白太政大臣',kami:'わたの原 漕ぎ出でて見れば ひさかたの',shimo:'雲居にまがふ 沖つ白波',kamiK:'わたのはら こぎいでてみれば ひさかたの',shimoK:'くもゐにまがふ おきつしらなみ',mean:'大海原に漕ぎ出して振り返ると、はるかな空と見紛うばかりの沖の白波が立っている。'},
+  {num:77,author:'崇徳院',kami:'瀬をはやみ 岩にせかるる 滝川の',shimo:'われても末に 逢はむとぞ思ふ',kamiK:'せをはやみ いはにせかるる たきがはの',shimoK:'われてもすゑに あはむとぞおもふ',mean:'瀬の流れが速いので岩に堰き止められた滝川が、二つに分かれてもやがて一つになるように、今は別れていても、いつかはきっと逢おうと思う。'},
+  {num:78,author:'源兼昌',kami:'淡路島 かよふ千鳥の 鳴く声に',shimo:'いく夜ねざめぬ 須磨の関守',kamiK:'あはぢしま かよふちどりの なくこゑに',shimoK:'いくよねざめぬ すまのせきもり',mean:'淡路島から渡ってくる千鳥の鳴く声に、須磨の関守は何夜目を覚ましたことだろう。'},
+  {num:79,author:'左京大夫顕輔',kami:'秋風に たなびく雲の 絶え間より',shimo:'もれ出づる月の 影のさやけさ',kamiK:'あきかぜに たなびくくもの たえまより',shimoK:'もれいづるつきの かげのさやけさ',mean:'秋風に棚引く雲の絶え間から漏れ出てくる月の光の清らかさよ。'},
+  {num:80,author:'待賢門院堀河',kami:'長からむ 心も知らず 黒髪の',shimo:'乱れて今朝は ものをこそ思へ',kamiK:'ながからむ こころもしらず くろかみの',shimoK:'みだれてけさは ものをこそおもへ',mean:'末長く愛してくれるかどうかもわからない。黒髪が乱れるように心が乱れて、今朝は物思いにふけっている。'},
+  {num:81,author:'後徳大寺左大臣',kami:'ほととぎす 鳴きつる方を ながむれば',shimo:'ただ有明の 月ぞ残れる',kamiK:'ほととぎす なきつるかたを ながむれば',shimoK:'ただありあけの つきぞのこれる',mean:'ほととぎすが鳴いた方角を眺めると、ただ有明の月だけが残っていた。'},
+  {num:82,author:'道因法師',kami:'思ひわび さても命は あるものを',shimo:'憂きにたへぬは 涙なりけり',kamiK:'おもひわび さてもいのちは あるものを',shimoK:'うきにたへぬは なみだなりけり',mean:'思い悩んでも、それでも命はあり続けるものを、辛さに耐えられないのは涙なのだなあ。'},
+  {num:83,author:'皇太后宮大夫俊成',kami:'世の中よ 道こそなけれ 思ひ入る',shimo:'山の奥にも 鹿ぞ鳴くなる',kamiK:'よのなかよ みちこそなけれ おもひいる',shimoK:'やまのおくにも しかぞなくなる',mean:'この世の中には、辛いことから逃れる道はないものだ。思いあまって分け入った山の奥でも、鹿が悲しげに鳴いている。'},
+  {num:84,author:'藤原清輔',kami:'長らへば またこのごろや しのばれむ',shimo:'憂しと見し世ぞ 今は恋しき',kamiK:'ながらへば またこのごろや しのばれむ',shimoK:'うしとみしよぞ いまはこひしき',mean:'長生きをすれば、このつらい今の時代も、いつかは懐かしく思い出されるだろう。辛いと思っていた昔が今は恋しいのだから。'},
+  {num:85,author:'俊恵法師',kami:'夜もすがら 物思ふころは 明けやらで',shimo:'閨のひまさへ つれなかりけり',kamiK:'よもすがら ものおもふころは あけやらで',shimoK:'ねやのひまさへ つれなかりけり',mean:'一晩中物思いにふける頃は、夜が明けきらないで、寝室の戸の隙間さえもつれなく感じられることだ。'},
+  {num:86,author:'西行法師',kami:'嘆けとて 月やは物を 思はする',shimo:'かこち顔なる わが涙かな',kamiK:'なげけとて つきやはものを おもはする',shimoK:'かこちがほなる わがなみだかな',mean:'嘆けと言って月が物思いをさせるのだろうか、いや違う。そうではないのに、月のせいにするような私の涙であることだよ。'},
+  {num:87,author:'寂蓮法師',kami:'村雨の 露もまだひぬ まきの葉に',shimo:'霧立ちのぼる 秋の夕暮れ',kamiK:'むらさめの つゆもまだひぬ まきのはに',shimoK:'きりたちのぼる あきのゆふぐれ',mean:'村雨の露もまだ乾かない槙の葉に霧がたちのぼる秋の夕暮れよ。'},
+  {num:88,author:'皇嘉門院別当',kami:'難波江の 蘆のかりねの ひとよゆゑ',shimo:'みをつくしても 逢はむとぞ思ふ',kamiK:'なにはえの あしのかりねの ひとよゆゑ',shimoK:'みをつくしても あはむとぞおもふ',mean:'難波江の蘆の刈り根の、一節のように短い一夜のために、澪標ではないが身を尽くしてでも逢おうと思う。'},
+  {num:89,author:'式子内親王',kami:'玉の緒よ 絶えなば絶えね ながらへば',shimo:'忍ぶることの よわりもぞする',kamiK:'たまのをよ たえなばたえね ながらへば',shimoK:'しのぶることの よわりもぞする',mean:'命よ、絶えるなら絶えてしまえ。生き長らえていたら、耐え忍ぶ力が弱まってしまうといけないから。'},
+  {num:90,author:'殷富門院大輔',kami:'見せばやな 雄島のあまの 袖だにも',shimo:'ぬれにぞぬれし 色はかはらず',kamiK:'みせばやな をじまのあまの そでだにも',shimoK:'ぬれにぞぬれし いろはかはらず',mean:'見せたいものだ。雄島の海人の袖でさえ、波にぬれてもぬれたままで色は変わらないのに、私の袖は涙で色まで変わってしまったことを。'},
+  {num:91,author:'後京極摂政前太政大臣',kami:'きりぎりす 鳴くや霜夜の さむしろに',shimo:'衣かたしき ひとりかも寝む',kamiK:'きりぎりす なくやしもよの さむしろに',shimoK:'ころもかたしき ひとりかもねむ',mean:'こおろぎが鳴く霜の夜の寒い筵の上に、衣の片袖だけを敷いて独り寝ることだろうか。'},
+  {num:92,author:'二条院讃岐',kami:'わが袖は 潮干に見えぬ 沖の石の',shimo:'人こそ知らね かわく間もなし',kamiK:'わがそでは しほひにみえぬ おきのいしの',shimoK:'ひとこそしらね かわくまもなし',mean:'私の袖は、潮が引いても見えない沖の石のように、人は知らないけれど、涙で乾く間もないのだよ。'},
+  {num:93,author:'鎌倉右大臣',kami:'世の中は 常にもがもな 渚こぐ',shimo:'あまの小舟の 綱手かなしも',kamiK:'よのなかは つねにもがもな なぎさこぐ',shimoK:'あまのをぶねの つなでかなしも',mean:'この世はいつまでも変わらずにあってほしいものだ。渚を漕ぐ漁師の小舟を綱で引く姿が、しみじみと心に染みるよ。'},
+  {num:94,author:'参議雅経',kami:'み吉野の 山の秋風 小夜ふけて',shimo:'ふるさと寒く 衣うつなり',kamiK:'みよしのの やまのあきかぜ さよふけて',shimoK:'ふるさとさむく ころもうつなり',mean:'み吉野の山に秋風が吹き、夜が更けて、古い都は寒く、衣を打つ砧の音が聞こえる。'},
+  {num:95,author:'前大僧正慈円',kami:'おほけなく うき世の民に おほふかな',shimo:'わが立つ杣に 墨染の袖',kamiK:'おほけなく うきよのたみに おほふかな',shimoK:'わがたつそまに すみぞめのそで',mean:'身のほど知らずにも、この憂き世の人々を守り助けようとしている。私の住むこの比叡山の、墨染の法衣の袖で。'},
+  {num:96,author:'入道前太政大臣',kami:'花さそふ 嵐の庭の 雪ならで',shimo:'ふりゆくものは わが身なりけり',kamiK:'はなさそふ あらしのにはの ゆきならで',shimoK:'ふりゆくものは わがみなりけり',mean:'花を誘い散らす嵐が吹く庭に、雪のように花びらが降り積もるが、本当に古りゆく（老いゆく）のは私自身なのだなあ。'},
+  {num:97,author:'権中納言定家',kami:'来ぬ人を まつほの浦の 夕なぎに',shimo:'焼くや藻塩の 身もこがれつつ',kamiK:'こぬひとを まつほのうらの ゆふなぎに',shimoK:'やくやもしほの みもこがれつつ',mean:'来ないあの人を待つ間、松帆の浦の夕凪に藻塩を焼くように、私の身も心も焦がれながら。'},
+  {num:98,author:'従二位家隆',kami:'風そよぐ ならの小川の 夕暮れは',shimo:'みそぎぞ夏の しるしなりける',kamiK:'かぜそよぐ ならのをがはの ゆふぐれは',shimoK:'みそぎぞなつの しるしなりける',mean:'風がそよそよと吹く、楢の小川の夕暮れは、禊ぎこそが夏のしるしであった。（秋のような夕暮れなのに）'},
+  {num:99,author:'後鳥羽院',kami:'人もをし 人もうらめし あぢきなく',shimo:'世を思ふゆゑに もの思ふ身は',kamiK:'ひともをし ひともうらめし あぢきなく',shimoK:'よをおもふゆゑに ものおもふみは',mean:'人が愛しくも思われ、恨めしくも思われる。つまらなく世の中のことを思うがゆえに、物思いをする私には。'},
+  {num:100,author:'順徳院',kami:'ももしきや 古き軒端の しのぶにも',shimo:'なほあまりある 昔なりけり',kamiK:'ももしきや ふるきのきばの しのぶにも',shimoK:'なほあまりある むかしなりけり',mean:'宮中の古い軒端に生えるしのぶ草を見ても、なおも偲びきれない昔であることだよ。'},
+];
+
+// ===== STATE =====
+var store={
+  get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+var clearedNums=new Set(JSON.parse(store.get('hyaku-cleared')||'[]'));
+function saveCleared(){store.set('hyaku-cleared',JSON.stringify(Array.from(clearedNums)));}
+
+function updateRing(){
+  var n=clearedNums.size;
+  document.getElementById('ring-num').textContent=n;
+  var off=226-(n/55)*226;
+  document.getElementById('ring-fill').style.strokeDashoffset=off;
+}
+updateRing();
+
+// ===== QUIZ STATE =====
+var currentMode='';
+var quizOrder=[];
+var quizIdx=0;
+var score=0;
+var answered=false;
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+// ===== NAVIGATION =====
+function showPage(id){
+  ['pg-home','pg-quiz','pg-result'].forEach(function(p){
+    var el=document.getElementById(p);
+    if(p==='pg-home'){el.style.display=(p===id?'block':'none');}
+    else{el.style.display=(p===id?'flex':'none');el.classList.toggle('on',p===id);}
+  });
+  var rp=document.getElementById('pg-result');
+  rp.classList.toggle('on',id==='pg-result');
+  rp.style.display=(id==='pg-result'?'block':'none');
+}
+
+// HOME
+document.querySelectorAll('.mode-card').forEach(function(c){
+  c.addEventListener('click',function(){
+    startQuiz(c.getAttribute('data-mode'));
+  });
+});
+
+function startQuiz(mode){
+  currentMode=mode;
+  quizOrder=shuffle(poems.map(function(_,i){return i}));
+  quizIdx=0;score=0;answered=false;
+  var titles={kami:'上の句 → 下の句',shimo:'下の句 → 上の句',fill:'穴埋め問題'};
+  document.getElementById('quiz-title').textContent=titles[mode];
+  showPage('pg-quiz');
+  renderQuiz();
+}
+
+document.getElementById('back-btn').addEventListener('click',function(){
+  showPage('pg-home');updateRing();
+});
+
+// ===== RENDER QUIZ =====
+function renderQuiz(){
+  if(quizIdx>=poems.length){showResult();return;}
+  var poem=poems[quizOrder[quizIdx]];
+  document.getElementById('quiz-progress').textContent=(quizIdx+1)+' / '+poems.length;
+  var prog=(quizIdx/poems.length*100)+'%';
+  answered=false;
+
+  var body=document.getElementById('quiz-body');
+  body.scrollTop=0;
+
+  if(currentMode==='kami'||currentMode==='shimo'){
+    renderChoice(poem,prog);
+  } else {
+    renderFill(poem,prog);
+  }
+}
+
+function renderChoice(poem,prog){
+  var isKami=currentMode==='kami';
+  var question=isKami?poem.kami:poem.shimo;
+  var questionK=isKami?poem.kamiK:poem.shimoK;
+  var answer=isKami?poem.shimo:poem.kami;
+  var answerK=isKami?poem.shimoK:poem.kamiK;
+  var qLabel=isKami?'この上の句の下の句は？':'この下の句の上の句は？';
+
+  // Make 3 wrong choices from other poems
+  var others=poems.filter(function(p){return p.num!==poem.num;});
+  var wrongs=shuffle(others).slice(0,3);
+  var choices=shuffle([{text:answer,kana:answerK,correct:true}].concat(wrongs.map(function(w){
+    return {text:isKami?w.shimo:w.kami,kana:isKami?w.shimoK:w.kamiK,correct:false};
+  })));
+
+  var choicesHTML=choices.map(function(c,i){
+    return '<button class="choice" data-correct="'+(c.correct?'1':'0')+'" data-kana="'+c.kana+'">'
+      +c.text
+      +'<div class="choice-kana">'+c.kana+'</div>'
+      +'</button>';
+  }).join('');
+
+  document.getElementById('quiz-body').innerHTML=
+    '<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:'+prog+'"></div></div>'
+    +'<div class="prog-label">'+( quizIdx+1)+' / '+poems.length+'首</div></div>'
+    +'<div class="poem-card">'
+    +'<div class="poem-num">第'+poem.num+'番 ｜ '+poem.author+'</div>'
+    +'<div class="poem-text">'+question+'</div>'
+    +'<div class="poem-kana">'+questionK+'</div>'
+    +'<div class="poem-question">'+qLabel+'</div>'
+    +'</div>'
+    +'<div class="choices">'+choicesHTML+'</div>'
+    +'<div class="feedback" id="feedback">'
+    +'<div class="fb-result" id="fb-result"></div>'
+    +'<div class="fb-full" id="fb-full"></div>'
+    +'<div class="fb-mean" id="fb-mean"></div>'
+    +'<button class="next-btn" id="next-btn">'+(quizIdx+1<poems.length?'次の問題 →':'結果を見る')+'</button>'
+    +'</div>';
+
+  // Choice events
+  document.querySelectorAll('.choice').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(answered)return;
+      answered=true;
+      var correct=btn.getAttribute('data-correct')==='1';
+      document.querySelectorAll('.choice').forEach(function(b){
+        b.classList.add('disabled');
+        if(b.getAttribute('data-correct')==='1')b.classList.add('correct');
+      });
+      if(!correct){btn.classList.add('wrong');}
+      else{score++;clearedNums.add(poem.num);saveCleared();}
+      var fb=document.getElementById('feedback');
+      document.getElementById('fb-result').textContent=correct?'🎉 正解！':'✗ 不正解';
+      document.getElementById('fb-result').className='fb-result '+(correct?'ok':'ng');
+      document.getElementById('fb-full').innerHTML=poem.kami+'<br>'+poem.shimo+'<br><span style="font-size:.72rem;color:#7A6050">'+poem.kamiK+'<br>'+poem.shimoK+'</span>';
+      document.getElementById('fb-mean').textContent='【意味】'+poem.mean;
+      fb.classList.add('on');
+      document.getElementById('next-btn').addEventListener('click',function(){quizIdx++;renderQuiz();});
+    });
+  });
+}
+
+function renderFill(poem,prog){
+  // Randomly choose to blank kami or shimo
+  var blankKami=Math.random()<0.5;
+  var shown=blankKami?poem.shimo:poem.kami;
+  var shownK=blankKami?poem.shimoK:poem.kamiK;
+  var answer=blankKami?poem.kami:poem.shimo;
+  var answerK=blankKami?poem.kamiK:poem.shimoK;
+  var label=blankKami?'下の句を読んで上の句を入力':'上の句を読んで下の句を入力';
+
+  document.getElementById('quiz-body').innerHTML=
+    '<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:'+prog+'"></div></div>'
+    +'<div class="prog-label">'+(quizIdx+1)+' / '+poems.length+'首</div></div>'
+    +'<div class="poem-card">'
+    +'<div class="poem-num">第'+poem.num+'番 ｜ '+poem.author+'</div>'
+    +'<div class="poem-text">'+shown+'</div>'
+    +'<div class="poem-kana">'+shownK+'</div>'
+    +'<div class="poem-question">'+label+'</div>'
+    +'</div>'
+    +'<div class="fill-card">'
+    +'<div class="fill-label">✏️ 空欄を埋めよう</div>'
+    +'<div class="fill-poem">'+shown+' ／ <span class="fill-blank">　　　　　　</span></div>'
+    +'<input class="fill-input" id="fill-input" placeholder="ここに入力…" autocomplete="off" autocorrect="off" spellcheck="false">'
+    +'<div class="fill-hint">ひらがなで入力してください（読み仮名）</div>'
+    +'<button class="fill-check-btn" id="fill-check">確認する</button>'
+    +'</div>'
+    +'<div class="feedback" id="feedback">'
+    +'<div class="fb-result" id="fb-result"></div>'
+    +'<div class="fb-full" id="fb-full"></div>'
+    +'<div class="fb-mean" id="fb-mean"></div>'
+    +'<button class="next-btn" id="next-btn">'+(quizIdx+1<poems.length?'次の問題 →':'結果を見る')+'</button>'
+    +'</div>';
+
+  document.getElementById('fill-input').focus();
+
+  function checkFill(){
+    if(answered)return;
+    var inp=document.getElementById('fill-input');
+    var val=inp.value.trim()
+      .replace(/\s/g,'')
+      .replace(/ー/g,'')
+      .replace(/[　]/g,'');
+    // Normalize: remove spaces, compare with kana answer
+    var ansNorm=answerK.replace(/\s/g,'').replace(/[　]/g,'');
+    var correct=val===ansNorm||val===answer.replace(/\s/g,'');
+    answered=true;
+    inp.classList.add(correct?'ok':'ng');
+    if(correct){score++;clearedNums.add(poem.num);saveCleared();}
+    var fb=document.getElementById('feedback');
+    document.getElementById('fb-result').textContent=correct?'🎉 正解！':'✗ 不正解';
+    document.getElementById('fb-result').className='fb-result '+(correct?'ok':'ng');
+    document.getElementById('fb-full').innerHTML=poem.kami+'<br>'+poem.shimo+'<br><span style="font-size:.72rem;color:#7A6050">'+poem.kamiK+'<br>'+poem.shimoK+'</span>';
+    document.getElementById('fb-mean').textContent='【意味】'+poem.mean;
+    fb.classList.add('on');
+    document.getElementById('next-btn').addEventListener('click',function(){quizIdx++;renderQuiz();});
+  }
+
+  document.getElementById('fill-check').addEventListener('click',checkFill);
+  document.getElementById('fill-input').addEventListener('keydown',function(e){if(e.key==='Enter')checkFill();});
+}
+
+// ===== RESULT =====
+function showResult(){
+  var pct=Math.round(score/poems.length*100);
+  document.getElementById('res-emoji').textContent=pct>=80?'🎴':pct>=50?'📖':'📜';
+  document.getElementById('res-title').textContent=pct>=80?'素晴らしい！':pct>=50?'よくできました':'もう一度挑戦！';
+  document.getElementById('res-score').textContent=score+' / '+poems.length;
+  document.getElementById('res-sub').textContent='正答率 '+pct+'% ｜ お疲れさまでした';
+  showPage('pg-result');
+  updateRing();
+}
+
+document.getElementById('res-retry').addEventListener('click',function(){startQuiz(currentMode);});
+document.getElementById('res-home').addEventListener('click',function(){showPage('pg-home');updateRing();});
+
+// Init
+showPage('pg-home');
+
+})();
+</script>
+</body>
+</html>
