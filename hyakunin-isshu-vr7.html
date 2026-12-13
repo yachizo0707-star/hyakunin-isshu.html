@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>百人一首 学習帖</title>
+<style>
+  :root{
+    --washi:#faf5ea;
+    --washi2:#f3ead9;
+    --ink:#2c2620;
+    --ink-soft:#5a4f42;
+    --crimson:#a13d3d;
+    --crimson-deep:#7f2d2d;
+    --gold:#b5872b;
+    --gold-soft:#e3cd93;
+    --green-ok:#3f7a52;
+    --red-ng:#b23b3b;
+    --card-shadow: 0 4px 14px rgba(60,40,20,0.12);
+    box-sizing:border-box;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:
+      radial-gradient(circle at 20% 10%, #fffaf0 0%, var(--washi) 45%, var(--washi2) 100%);
+    color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    font-size:16px;
+    -webkit-text-size-adjust:100%;
+  }
+  #app{
+    min-height:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);
+    display:flex;
+    flex-direction:column;
+  }
+  h1.title{
+    text-align:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:26px;
+    letter-spacing:0.12em;
+    color:var(--crimson-deep);
+    margin:4px 0 2px;
+  }
+  p.subtitle{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    margin:0 0 20px;
+    letter-spacing:0.05em;
+  }
+  .section-label{
+    font-size:13px;
+    font-weight:bold;
+    color:var(--gold);
+    margin:18px 0 8px 4px;
+    letter-spacing:0.08em;
+    border-left:4px solid var(--gold);
+    padding-left:8px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .choice-btn{
+    -webkit-appearance:none;
+    appearance:none;
+    border:2px solid var(--gold-soft);
+    background:#fff;
+    color:var(--ink);
+    border-radius:14px;
+    padding:14px 10px;
+    font-size:15px;
+    font-weight:bold;
+    text-align:center;
+    box-shadow:var(--card-shadow);
+    transition:transform .08s ease, border-color .15s ease, background .15s ease;
+  }
+  .choice-btn:active{transform:scale(0.97);}
+  .choice-btn.selected{
+    border-color:var(--crimson);
+    background:linear-gradient(180deg,#fff,#fdeeee);
+    color:var(--crimson-deep);
+  }
+  .choice-btn small{display:block;font-weight:normal;font-size:11px;color:var(--ink-soft);margin-top:3px;}
+  .range-grid{grid-template-columns:1fr 1fr 1fr;}
+  .range-btn{
+    -webkit-appearance:none;
+    border:2px solid var(--gold-soft);
+    background:#fff;
+    border-radius:12px;
+    padding:12px 4px;
+    font-size:14px;
+    font-weight:bold;
+    color:var(--ink);
+    box-shadow:var(--card-shadow);
+  }
+  .range-btn.selected{
+    border-color:var(--crimson);
+    background:linear-gradient(180deg,#fff,#fdeeee);
+    color:var(--crimson-deep);
+  }
+  .weak-btn{
+    margin-top:10px;
+    width:100%;
+    -webkit-appearance:none;
+    border:2px dashed var(--crimson);
+    background:#fff8f4;
+    color:var(--crimson-deep);
+    border-radius:14px;
+    padding:14px;
+    font-size:15px;
+    font-weight:bold;
+  }
+  .weak-btn:disabled{opacity:0.45;}
+  .weak-count{
+    display:inline-block;
+    background:var(--crimson);
+    color:#fff;
+    border-radius:999px;
+    font-size:12px;
+    padding:1px 9px;
+    margin-left:6px;
+  }
+  .start-btn{
+    margin-top:22px;
+    width:100%;
+    -webkit-appearance:none;
+    border:none;
+    background:linear-gradient(135deg,var(--crimson),var(--crimson-deep));
+    color:#fff;
+    border-radius:16px;
+    padding:16px;
+    font-size:17px;
+    font-weight:bold;
+    letter-spacing:0.08em;
+    box-shadow:0 6px 16px rgba(161,61,61,0.35);
+  }
+  .start-btn:disabled{
+    background:#cbbfae;
+    box-shadow:none;
+  }
+  .hidden{display:none !important;}
+
+  /* quiz screen */
+  .quiz-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .progress-bar-outer{
+    background:#e8dcc4;
+    height:7px;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .progress-bar-inner{
+    background:var(--crimson);
+    height:100%;
+    width:0%;
+    transition:width .25s ease;
+  }
+  .mode-tag{
+    display:inline-block;
+    background:var(--washi2);
+    border:1px solid var(--gold-soft);
+    color:var(--gold);
+    font-size:11px;
+    font-weight:bold;
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:10px;
+  }
+  .question-card{
+    background:#fffdf8;
+    border:1px solid var(--gold-soft);
+    border-radius:18px;
+    padding:22px 18px;
+    box-shadow:var(--card-shadow);
+    text-align:center;
+    margin-bottom:18px;
+    min-height:96px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .question-text{
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:19px;
+    line-height:1.75;
+    color:var(--ink);
+    white-space:pre-line;
+  }
+  .question-text .blank{
+    color:var(--crimson);
+    font-weight:bold;
+    letter-spacing:0.05em;
+  }
+  .answers{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .answer-btn{
+    -webkit-appearance:none;
+    text-align:left;
+    border:2px solid var(--gold-soft);
+    background:#fff;
+    border-radius:14px;
+    padding:14px 16px;
+    font-size:15.5px;
+    color:var(--ink);
+    line-height:1.5;
+    box-shadow:var(--card-shadow);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  }
+  .answer-btn:active{transform:scale(0.985);}
+  .answer-btn.correct{
+    border-color:var(--green-ok);
+    background:linear-gradient(180deg,#fff,#eef7ef);
+    color:var(--green-ok);
+    font-weight:bold;
+  }
+  .answer-btn.wrong{
+    border-color:var(--red-ng);
+    background:linear-gradient(180deg,#fff,#fbecec);
+    color:var(--red-ng);
+    font-weight:bold;
+  }
+  .answer-btn.disabled{opacity:0.55;}
+  .feedback{
+    margin:14px 0 4px;
+    text-align:center;
+    font-size:15px;
+    font-weight:bold;
+    min-height:22px;
+  }
+  .feedback.ok{color:var(--green-ok);}
+  .feedback.ng{color:var(--red-ng);}
+  .explain-box{
+    margin-top:12px;
+    background:#fffdf8;
+    border:1px solid var(--gold-soft);
+    border-left:5px solid var(--green-ok);
+    border-radius:14px;
+    padding:12px 16px;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  }
+  .explain-title{font-size:12px;font-weight:bold;color:var(--green-ok);margin-bottom:4px;font-family:inherit;}
+  .explain-no{font-size:12.5px;color:var(--gold);font-weight:bold;margin-bottom:4px;}
+  .explain-kami{font-size:16.5px;line-height:1.7;color:var(--ink);}
+  .explain-shimo{font-size:16.5px;line-height:1.7;color:var(--ink);}
+  .explain-yomi{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .explain-meaning{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+    font-size:14px;line-height:1.7;color:var(--ink);
+    margin-top:10px;padding-top:10px;border-top:1px dashed var(--gold-soft);
+  }
+  .poem-meta{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .next-btn{
+    margin-top:16px;
+    width:100%;
+    -webkit-appearance:none;
+    border:none;
+    background:var(--ink);
+    color:#fff;
+    border-radius:14px;
+    padding:14px;
+    font-size:15px;
+    font-weight:bold;
+  }
+  .quit-link{
+    text-align:center;
+    margin-top:16px;
+    font-size:13px;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    padding:6px;
+  }
+
+  /* result screen */
+  .result-score{
+    text-align:center;
+    margin:20px 0 6px;
+  }
+  .result-score .num{
+    font-size:44px;
+    font-weight:bold;
+    color:var(--crimson-deep);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  }
+  .result-score .label{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .result-comment{
+    text-align:center;
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-bottom:18px;
+  }
+  .miss-list{
+    background:#fff;
+    border:1px solid var(--gold-soft);
+    border-radius:14px;
+    padding:6px 14px;
+    margin-bottom:16px;
+  }
+  .miss-item{
+    padding:10px 0;
+    border-bottom:1px solid #f0e6d2;
+    font-size:14px;
+  }
+  .miss-item:last-child{border-bottom:none;}
+  .miss-item .mi-no{color:var(--gold);font-weight:bold;font-size:12px;margin-right:4px;}
+  .miss-item .mi-kami{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;}
+  .miss-item .mi-shimo{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:var(--ink-soft);}
+  .miss-item .mi-author{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .btn-row{display:flex;gap:10px;margin-top:6px;}
+  .btn-row .half{
+    flex:1;
+    -webkit-appearance:none;
+    border:2px solid var(--gold-soft);
+    background:#fff;
+    border-radius:14px;
+    padding:14px;
+    font-size:14.5px;
+    font-weight:bold;
+    color:var(--ink);
+  }
+  .btn-row .half.primary{
+    border:none;
+    background:linear-gradient(135deg,var(--crimson),var(--crimson-deep));
+    color:#fff;
+  }
+
+  /* weak note management screen */
+  .wn-item{
+    background:#fff;
+    border:1px solid var(--gold-soft);
+    border-radius:14px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .wn-text{flex:1;}
+  .wn-text .wn-kami{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:14.5px;}
+  .wn-text .wn-shimo{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:13.5px;color:var(--ink-soft);}
+  .wn-text .wn-author{font-size:11.5px;color:var(--gold);margin-top:2px;}
+  .wn-remove{
+    -webkit-appearance:none;
+    border:1px solid var(--red-ng);
+    background:#fff;
+    color:var(--red-ng);
+    border-radius:10px;
+    padding:8px 10px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .empty-note{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14px;
+    padding:30px 10px;
+  }
+  .back-link{
+    text-align:center;
+    margin-top:18px;
+    font-size:14px;
+    color:var(--crimson-deep);
+    font-weight:bold;
+    padding:10px;
+  }
+
+  /* 読み上げ練習エントリーボタン */
+  .listen-entry-btn{
+    margin-top:10px;
+    width:100%;
+    -webkit-appearance:none;
+    border:2px solid var(--gold);
+    background:#fffaf0;
+    color:var(--gold);
+    border-radius:14px;
+    padding:14px;
+    font-size:15px;
+    font-weight:bold;
+  }
+
+  /* 読み上げ練習画面 */
+  .listen-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .listen-tab{
+    -webkit-appearance:none;
+    border:2px solid var(--gold-soft);
+    background:#fff;
+    border-radius:999px;
+    padding:9px 14px;
+    font-size:13.5px;
+    font-weight:bold;
+    color:var(--ink);
+    box-shadow:var(--card-shadow);
+  }
+  .listen-tab.selected{
+    border-color:var(--crimson);
+    background:linear-gradient(180deg,#fff,#fdeeee);
+    color:var(--crimson-deep);
+  }
+  .listen-play-btn{
+    width:100%;
+    -webkit-appearance:none;
+    border:none;
+    background:linear-gradient(135deg,var(--crimson),var(--crimson-deep));
+    color:#fff;
+    border-radius:16px;
+    padding:22px;
+    font-size:17px;
+    font-weight:bold;
+    letter-spacing:0.05em;
+    box-shadow:0 6px 16px rgba(161,61,61,0.35);
+    margin:4px 0 18px;
+  }
+  .listen-play-btn:disabled{
+    background:#cbbfae;
+    box-shadow:none;
+  }
+  .listen-status{
+    font-size:13px;
+    color:var(--gold);
+    font-weight:bold;
+  }
+  .listen-no-tts{
+    text-align:center;
+    font-size:13px;
+    color:var(--red-ng);
+    margin:-8px 0 14px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== ホーム画面 ===== -->
+  <div id="screen-home">
+    <h1 class="title">百人一首 学習帖</h1>
+    <p class="subtitle">上の句・下の句・作者をおぼえよう</p>
+
+    <div class="section-label">① 出題モードを選ぶ</div>
+    <div class="grid" id="mode-grid">
+      <button class="choice-btn" data-mode="kami2shimo">上の句 → 下の句<small>上の句から選ぶ</small></button>
+      <button class="choice-btn" data-mode="shimo2kami">下の句 → 上の句<small>下の句から選ぶ</small></button>
+      <button class="choice-btn" data-mode="fill">穴埋め問題<small>空欄をうめる</small></button>
+      <button class="choice-btn" data-mode="author">作者を選ぶ<small>歌から作者を当てる</small></button>
+    </div>
+
+    <div class="section-label">② 出題範囲を選ぶ（20問ずつ）</div>
+    <div class="grid range-grid" id="range-grid">
+      <button class="range-btn" data-range="1-20">1〜20</button>
+      <button class="range-btn" data-range="21-40">21〜40</button>
+      <button class="range-btn" data-range="41-60">41〜60</button>
+      <button class="range-btn" data-range="61-80">61〜80</button>
+      <button class="range-btn" data-range="81-100">81〜100</button>
+      <button class="range-btn" data-range="all">全100首</button>
+    </div>
+
+    <button class="weak-btn" id="weak-start-btn">
+      苦手ノートを復習する <span class="weak-count" id="weak-count">0</span>
+    </button>
+
+    <button class="start-btn" id="start-btn" disabled>はじめる</button>
+
+    <div class="quit-link" id="open-weak-manage">苦手ノートの中身を見る・整理する</div>
+
+    <div class="section-label">③ 読み上げ練習（聞き取り）</div>
+    <button class="listen-entry-btn" id="open-listen-btn">🔊 上の句 読み上げ練習をはじめる</button>
+  </div>
+
+  <!-- ===== クイズ画面 ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="mode-tag" id="quiz-mode-tag"></div>
+    <div class="quiz-top">
+      <span id="quiz-progress-text">1 / 20</span>
+      <span id="quiz-score-text">正解 0</span>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar"></div></div>
+
+    <div class="question-card">
+      <div class="question-text" id="question-text"></div>
+    </div>
+
+    <div class="answers" id="answers-wrap"></div>
+
+    <div class="feedback" id="feedback-text"></div>
+    <div class="explain-box hidden" id="explain-box">
+      <div class="explain-title">解説</div>
+      <div class="explain-no" id="explain-no"></div>
+      <div class="explain-kami" id="explain-kami"></div>
+      <div class="explain-shimo" id="explain-shimo"></div>
+      <div class="explain-yomi" id="explain-yomi"></div>
+      <div class="explain-meaning" id="explain-meaning"></div>
+    </div>
+
+    <button class="next-btn hidden" id="next-btn">次の問題へ</button>
+    <div class="quit-link" id="quit-quiz-btn">やめてホームに戻る</div>
+  </div>
+
+  <!-- ===== 結果画面 ===== -->
+  <div id="screen-result" class="hidden">
+    <h1 class="title">結果発表</h1>
+    <div class="result-score">
+      <span class="num" id="result-score-num">0</span><span class="label"> / <span id="result-score-total">20</span> 問正解</span>
+    </div>
+    <div class="result-comment" id="result-comment"></div>
+
+    <div id="result-miss-wrap"></div>
+
+    <div class="btn-row">
+      <button class="half" id="result-home-btn">ホームへ</button>
+      <button class="half primary" id="result-retry-btn">もう一度この範囲</button>
+    </div>
+  </div>
+
+  <!-- ===== 苦手ノート管理画面 ===== -->
+  <div id="screen-weak-manage" class="hidden">
+    <h1 class="title">苦手ノート</h1>
+    <p class="subtitle">まちがえた歌が自動でここに残ります</p>
+    <div id="weak-manage-list"></div>
+    <div class="back-link" id="weak-manage-back">← ホームへ戻る</div>
+  </div>
+
+  <!-- ===== 読み上げ練習画面 ===== -->
+  <div id="screen-listen" class="hidden">
+    <h1 class="title">上の句 読み上げ練習</h1>
+    <p class="subtitle">再生して、上の句を聞き取ろう</p>
+
+    <div class="listen-tabs" id="listen-tabs">
+      <button class="listen-tab" data-range="1-20">1〜20</button>
+      <button class="listen-tab" data-range="21-40">21〜40</button>
+      <button class="listen-tab" data-range="41-60">41〜60</button>
+      <button class="listen-tab" data-range="61-80">61〜80</button>
+      <button class="listen-tab" data-range="81-100">81〜100</button>
+      <button class="listen-tab" data-range="all">全部</button>
+    </div>
+
+    <div id="listen-no-tts" class="listen-no-tts hidden">この端末は読み上げに対応していないため、代わりにすぐ下の句を表示します。</div>
+
+    <div class="quiz-top">
+      <span id="listen-progress">1 / 20</span>
+      <span class="listen-status" id="listen-status"></span>
+    </div>
+
+    <button class="listen-play-btn" id="listen-play-btn">🔊 上の句を読み上げる</button>
+
+    <div class="hidden" id="listen-reveal">
+      <div class="question-card">
+        <div class="question-text">
+          <div id="listen-kami-text"></div>
+          <div id="listen-shimo-text" style="color:var(--ink-soft);margin-top:8px;"></div>
+        </div>
+      </div>
+      <div class="poem-meta" id="listen-meta-text"></div>
+      <div class="explain-box" style="margin-top:10px;"><div class="explain-meaning" style="margin-top:0;padding-top:0;border-top:none;" id="listen-meaning-text"></div></div>
+    </div>
+
+    <button class="next-btn" id="listen-next-btn">次の読み上げへ</button>
+    <div class="quit-link" id="listen-back-btn">やめてホームに戻る</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 百人一首 100首データ ---------- */
+var POEMS = [
+{id:1,kami:"秋の田のかりほの庵の苫をあらみ",shimo:"わが衣手は露にぬれつつ",author:"天智天皇"},
+{id:2,kami:"春過ぎて夏来にけらし白妙の",shimo:"衣干すてふ天の香具山",author:"持統天皇"},
+{id:3,kami:"あしびきの山鳥の尾のしだり尾の",shimo:"ながながし夜をひとりかも寝む",author:"柿本人麻呂"},
+{id:4,kami:"田子の浦にうち出でて見れば白妙の",shimo:"富士の高嶺に雪は降りつつ",author:"山辺赤人"},
+{id:5,kami:"奥山に紅葉踏み分け鳴く鹿の",shimo:"声聞く時ぞ秋は悲しき",author:"猿丸大夫"},
+{id:6,kami:"鵲の渡せる橋に置く霜の",shimo:"白きを見れば夜ぞ更けにける",author:"中納言家持"},
+{id:7,kami:"天の原ふりさけ見れば春日なる",shimo:"三笠の山に出でし月かも",author:"安倍仲麿"},
+{id:8,kami:"わが庵は都の辰巳しかぞ住む",shimo:"世をうぢ山と人はいふなり",author:"喜撰法師"},
+{id:9,kami:"花の色は移りにけりないたづらに",shimo:"わが身世にふるながめせしまに",author:"小野小町"},
+{id:10,kami:"これやこの行くも帰るも別れては",shimo:"知るも知らぬもあふ坂の関",author:"蝉丸"},
+{id:11,kami:"わたの原八十島かけて漕ぎ出でぬと",shimo:"人には告げよ海人の釣船",author:"参議篁"},
+{id:12,kami:"天つ風雲の通ひ路吹きとぢよ",shimo:"乙女の姿しばしとどめむ",author:"僧正遍昭"},
+{id:13,kami:"筑波嶺の峰より落つるみなの川",shimo:"恋ぞ積もりて淵となりぬる",author:"陽成院"},
+{id:14,kami:"陸奥のしのぶもぢずりたれゆえに",shimo:"乱れそめにしわれならなくに",author:"河原左大臣"},
+{id:15,kami:"君がため春の野に出でて若菜摘む",shimo:"わが衣手に雪は降りつつ",author:"光孝天皇"},
+{id:16,kami:"立ち別れいなばの山の峰に生ふる",shimo:"まつとし聞かば今帰り来む",author:"中納言行平"},
+{id:17,kami:"ちはやぶる神代も聞かず竜田川",shimo:"からくれなゐに水くくるとは",author:"在原業平朝臣"},
+{id:18,kami:"住の江の岸に寄る波よるさへや",shimo:"夢の通ひ路人目よくらむ",author:"藤原敏行朝臣"},
+{id:19,kami:"難波潟短き蘆のふしの間も",shimo:"逢はでこの世を過ぐしてよとや",author:"伊勢"},
+{id:20,kami:"わびぬれば今はたおなじ難波なる",shimo:"みをつくしても逢はむとぞ思ふ",author:"元良親王"},
+{id:21,kami:"今来むといひしばかりに長月の",shimo:"有明の月を待ち出でつるかな",author:"素性法師"},
+{id:22,kami:"吹くからに秋の草木のしをるれば",shimo:"むべ山風をあらしといふらむ",author:"文屋康秀"},
+{id:23,kami:"月見ればちぢにものこそ悲しけれ",shimo:"わが身ひとつの秋にはあらねど",author:"大江千里"},
+{id:24,kami:"このたびは幣も取りあへず手向山",shimo:"紅葉の錦神のまにまに",author:"菅家"},
+{id:25,kami:"名にし負はば逢う坂山のさねかずら",shimo:"人に知られで来るよしもがな",author:"三条右大臣"},
+{id:26,kami:"小倉山峰の紅葉葉心あらば",shimo:"いまひとたびのみゆき待たなむ",author:"貞信公"},
+{id:27,kami:"みかの原わきて流るるいづみ川",shimo:"いつ見きとてか恋しかるらむ",author:"中納言兼輔"},
+{id:28,kami:"山里は冬ぞ寂しさまさりける",shimo:"人目も草もかれぬと思へば",author:"源宗于朝臣"},
+{id:29,kami:"心あてに折らばや折らむ初霜の",shimo:"置きまどはせる白菊の花",author:"凡河内躬恒"},
+{id:30,kami:"有明のつれなく見えし別れより",shimo:"暁ばかり憂きものはなし",author:"壬生忠岑"},
+{id:31,kami:"朝ぼらけ有明の月と見るまでに",shimo:"吉野の里に降れる白雪",author:"坂上是則"},
+{id:32,kami:"山川に風のかけたるしがらみは",shimo:"流れもあへぬ紅葉なりけり",author:"春道列樹"},
+{id:33,kami:"ひさかたの光のどけき春の日に",shimo:"しづ心なく花の散るらむ",author:"紀友則"},
+{id:34,kami:"誰をかも知る人にせむ高砂の",shimo:"松も昔の友ならなくに",author:"藤原興風"},
+{id:35,kami:"人はいさ心も知らずふるさとは",shimo:"花ぞ昔の香に匂ひける",author:"紀貫之"},
+{id:36,kami:"夏の夜はまだ宵ながら明けぬるを",shimo:"雲のいずこに月宿るらむ",author:"清原深養父"},
+{id:37,kami:"白露に風の吹きしく秋の野は",shimo:"つらぬきとめぬ玉ぞ散りける",author:"文屋朝康"},
+{id:38,kami:"忘らるる身をば思はず誓ひてし",shimo:"人の命の惜しくもあるかな",author:"右近"},
+{id:39,kami:"浅茅生の小野の篠原忍ぶれど",shimo:"あまりてなどか人の恋しき",author:"参議等"},
+{id:40,kami:"忍ぶれど色に出でにけりわが恋は",shimo:"ものや思ふと人の問ふまで",author:"平兼盛"},
+{id:41,kami:"恋すてふわが名はまだき立ちにけり",shimo:"人知れずこそ思ひそめしか",author:"壬生忠見"},
+{id:42,kami:"契りきなかたみに袖をしぼりつつ",shimo:"末の松山波越さじとは",author:"清原元輔"},
+{id:43,kami:"逢ひ見てののちの心にくらぶれば",shimo:"昔はものを思はざりけり",author:"権中納言敦忠"},
+{id:44,kami:"逢ふことの絶えてしなくはなかなかに",shimo:"人をも身をも恨みざらまし",author:"中納言朝忠"},
+{id:45,kami:"あはれともいふべき人は思ほえで",shimo:"身のいたずらになりぬべきかな",author:"謙徳公"},
+{id:46,kami:"由良の門を渡る舟人かぢを絶え",shimo:"ゆくへも知らぬ恋のみちかな",author:"曾禰好忠"},
+{id:47,kami:"八重むぐら茂れる宿の寂しきに",shimo:"人こそ見えね秋は来にけり",author:"恵慶法師"},
+{id:48,kami:"風をいたみ岩打つ波のおのれのみ",shimo:"くだけてものを思ふころかな",author:"源重之"},
+{id:49,kami:"御垣守衛士のたく火の夜は燃え",shimo:"昼は消えつつものをこそ思へ",author:"大中臣能宣朝臣"},
+{id:50,kami:"君がため惜しからざりし命さへ",shimo:"長くもがなと思ひけるかな",author:"藤原義孝"},
+{id:51,kami:"かくとだにえやは伊吹のさしも草",shimo:"さしも知らじな燃ゆる思ひを",author:"藤原実方朝臣"},
+{id:52,kami:"明けぬれば暮るるものとは知りながら",shimo:"なほ恨めしき朝ぼらけかな",author:"藤原道信朝臣"},
+{id:53,kami:"嘆きつつひとり寝る夜の明くる間は",shimo:"いかに久しきものとかは知る",author:"右大将道綱母"},
+{id:54,kami:"忘れじのゆく末まではかたければ",shimo:"今日を限りの命ともがな",author:"儀同三司母"},
+{id:55,kami:"滝の音は絶えて久しくなりぬれど",shimo:"名こそ流れてなほ聞こえけれ",author:"大納言公任"},
+{id:56,kami:"あらざらむこの世のほかの思ひ出に",shimo:"いまひとたびの逢ふこともがな",author:"和泉式部"},
+{id:57,kami:"めぐり逢ひて見しやそれとも分かぬ間に",shimo:"雲隠れにし夜半の月影",author:"紫式部"},
+{id:58,kami:"有馬山猪名の篠原風吹けば",shimo:"いでそよ人を忘れやはする",author:"大弐三位"},
+{id:59,kami:"やすらはで寝なましものをさ夜更けて",shimo:"かたぶくまでの月を見しかな",author:"赤染衛門"},
+{id:60,kami:"大江山いく野の道の遠ければ",shimo:"まだふみも見ず天の橋立",author:"小式部内侍"},
+{id:61,kami:"いにしへの奈良の都の八重桜",shimo:"けふ九重に匂ひぬるかな",author:"伊勢大輔"},
+{id:62,kami:"夜をこめて鳥のそら音ははかるとも",shimo:"よに逢坂の関は許さじ",author:"清少納言"},
+{id:63,kami:"今はただ思ひ絶えなむとばかりを",shimo:"人づてならでいふよしもがな",author:"左京大夫道雅"},
+{id:64,kami:"朝ぼらけ宇治の川霧たえだえに",shimo:"あらはれわたる瀬々の網代木",author:"権中納言定頼"},
+{id:65,kami:"恨みわび干さぬ袖だにあるものを",shimo:"恋に朽ちなむ名こそ惜しけれ",author:"相模"},
+{id:66,kami:"もろともにあはれと思え山桜",shimo:"花よりほかに知る人もなし",author:"前大僧正行尊"},
+{id:67,kami:"春の夜の夢ばかりなる手枕に",shimo:"かひなく立たむ名こそをしけれ",author:"周防内侍"},
+{id:68,kami:"心にもあらで憂き夜に長らへば",shimo:"恋しかるべき夜半の月かな",author:"三条院"},
+{id:69,kami:"嵐吹く三室の山のもみぢ葉は",shimo:"竜田の川の錦なりけり",author:"能因法師"},
+{id:70,kami:"寂しさに宿を立ち出でてながむれば",shimo:"いづくも同じ秋の夕暮れ",author:"良暹法師"},
+{id:71,kami:"夕されば門田の稲葉訪れて",shimo:"蘆のまろ屋に秋風ぞ吹く",author:"大納言経信"},
+{id:72,kami:"音に聞く高師の浜のあだ波は",shimo:"かけじや袖のぬれもこそすれ",author:"祐子内親王家紀伊"},
+{id:73,kami:"高砂の尾の上の桜咲きにけり",shimo:"外山のかすみ立たずもあらなむ",author:"前権中納言匡房"},
+{id:74,kami:"憂かりける人を初瀬の山おろしよ",shimo:"激しかれとは祈らぬものを",author:"源俊頼朝臣"},
+{id:75,kami:"契りおきしさせもが露を命にて",shimo:"あはれ今年の秋もいぬめり",author:"藤原基俊"},
+{id:76,kami:"わたの原漕ぎ出でて見ればひさかたの",shimo:"雲居にまがふ沖つ白波",author:"法性寺入道前関白太政大臣"},
+{id:77,kami:"瀬をはやみ岩にせかるる滝川の",shimo:"われても末に逢はむとぞ思ふ",author:"崇徳院"},
+{id:78,kami:"淡路島通ふ千鳥の鳴く声に",shimo:"いく夜寝覚めぬ須磨の関守",author:"源兼昌"},
+{id:79,kami:"秋風にたなびく雲のたえ間より",shimo:"漏れ出づる月の影のさやけさ",author:"左京大夫顕輔"},
+{id:80,kami:"ながからむ心も知らず黒髪の",shimo:"乱れてけさはものをこそ思へ",author:"待賢門院堀河"},
+{id:81,kami:"ほととぎす鳴きつる方をながむれば",shimo:"ただ有明の月ぞ残れる",author:"後徳大寺左大臣"},
+{id:82,kami:"思ひわびさても命はあるものを",shimo:"憂きに堪へぬは涙なりけり",author:"道因法師"},
+{id:83,kami:"世の中よ道こそなけれ思ひ入る",shimo:"山の奥にも鹿ぞ鳴くなる",author:"皇太后宮大夫俊成"},
+{id:84,kami:"長らへばまたこのごろやしのばれむ",shimo:"憂しと見し世ぞ今は恋しき",author:"藤原清輔朝臣"},
+{id:85,kami:"夜もすがらもの思ふころは明けやらぬ",shimo:"ねやのひまさへつれなかりけり",author:"俊恵法師"},
+{id:86,kami:"嘆けとて月やはものを思はする",shimo:"かこちがほなるわが涙かな",author:"西行法師"},
+{id:87,kami:"村雨の露もまだ干ぬまきの葉に",shimo:"霧立ちのぼる秋の夕暮",author:"寂蓮法師"},
+{id:88,kami:"難波江の蘆のかりねのひとよゆゑ",shimo:"身を尽くしてや恋ひわたるべき",author:"皇嘉門院別当"},
+{id:89,kami:"玉の緒よ絶えなば絶えねながらへば",shimo:"忍ぶることの弱りもぞする",author:"式子内親王"},
+{id:90,kami:"見せばやな雄島の海人の袖だにも",shimo:"濡れにぞ濡れし色は変はらず",author:"殷富門院大輔"},
+{id:91,kami:"きりぎりす鳴くや霜夜のさむしろに",shimo:"衣かたしきひとりかも寝む",author:"後京極摂政前太政大臣"},
+{id:92,kami:"わが袖は潮干に見えぬ沖の石の",shimo:"人こそ知らねかわく間もなし",author:"二条院讃岐"},
+{id:93,kami:"世の中は常にもがもな渚漕ぐ",shimo:"海人の小舟の綱手かなしも",author:"鎌倉右大臣"},
+{id:94,kami:"み吉野の山の秋風さよ更けて",shimo:"ふるさと寒く衣打つなり",author:"参議雅経"},
+{id:95,kami:"おほけなく憂き世の民におほふかな",shimo:"わが立つ杣にすみ染の袖",author:"前大僧正慈円"},
+{id:96,kami:"花さそふ嵐の庭の雪ならで",shimo:"ふりゆくものはわが身なりけり",author:"入道前太政大臣"},
+{id:97,kami:"来ぬ人を松帆の浦の夕なぎに",shimo:"焼くや藻塩の身もこがれつつ",author:"権中納言定家"},
+{id:98,kami:"風そよぐ楢の小川の夕暮は",shimo:"御禊ぞ夏のしるしなりける",author:"従二位家隆"},
+{id:99,kami:"人も愛し人も恨めしあじきなく",shimo:"世を思ふゆゑにもの思ふ身は",author:"後鳥羽院"},
+{id:100,kami:"百敷や古き軒端のしのぶにも",shimo:"なほ余りある昔なりけり",author:"順徳院"}
+];
+var POEM_BY_ID = {};
+POEMS.forEach(function(p){ POEM_BY_ID[p.id]=p; });
+
+/* ---------- 上の句 読み上げ用ひらがな(競技かるた標準読み) ----------
+   漢字をそのまま音声合成にかけると「庵(いほ)」「田子の浦」などの
+   古語・固有名詞が正しく読まれないため、読み上げには専用のひらがなを使う */
+var KAMI_YOMI = {
+1:"あきのたの かりほのいほの とまをあらみ",
+2:"はるすぎて なつきにけらし しろたへの",
+3:"あしびきの やまどりのをの しだりをの",
+4:"たごのうらに うちいでてみれば しろたへの",
+5:"おくやまに もみぢふみわけ なくしかの",
+6:"かささぎの わたせるはしに おくしもの",
+7:"あまのはら ふりさけみれば かすがなる",
+8:"わがいほは みやこのたつみ しかぞすむ",
+9:"はなのいろは うつりにけりな いたづらに",
+10:"これやこの ゆくもかへるも わかれては",
+11:"わたのはら やそしまかけて こぎいでぬと",
+12:"あまつかぜ くものかよひぢ ふきとぢよ",
+13:"つくばねの みねよりおつる みなのがは",
+14:"みちのくの しのぶもぢずり たれゆゑに",
+15:"きみがため はるののにいでて わかなつむ",
+16:"たちわかれ いなばのやまの みねにおふる",
+17:"ちはやぶる かみよもきかず たつたがは",
+18:"すみのえの きしによるなみ よるさへや",
+19:"なにはがた みじかきあしの ふしのまも",
+20:"わびぬれば いまはたおなじ なにはなる",
+21:"いまこむと いひしばかりに ながつきの",
+22:"ふくからに あきのくさきの しをるれば",
+23:"つきみれば ちぢにものこそ かなしけれ",
+24:"このたびは ぬさもとりあへず たむけやま",
+25:"なにしおはば あふさかやまの さねかづら",
+26:"をぐらやま みねのもみぢば こころあらば",
+27:"みかのはら わきてながるる いづみがは",
+28:"やまざとは ふゆぞさびしさ まさりける",
+29:"こころあてに をらばやをらむ はつしもの",
+30:"ありあけの つれなくみえし わかれより",
+31:"あさぼらけ ありあけのつきと みるまでに",
+32:"やまがはに かぜのかけたる しがらみは",
+33:"ひさかたの ひかりのどけき はるのひに",
+34:"たれをかも しるひとにせむ たかさごの",
+35:"ひとはいさ こころもしらず ふるさとは",
+36:"なつのよは まだよひながら あけぬるを",
+37:"しらつゆに かぜのふきしく あきののは",
+38:"わすらるる みをばおもはず ちかひてし",
+39:"あさぢふの をののしのはら しのぶれど",
+40:"しのぶれど いろにいでにけり わがこひは",
+41:"こひすてふ わがなはまだき たちにけり",
+42:"ちぎりきな かたみにそでを しぼりつつ",
+43:"あひみての のちのこころに くらぶれば",
+44:"あふことの たえてしなくは なかなかに",
+45:"あはれとも いふべきひとは おもほえで",
+46:"ゆらのとを わたるふなびと かぢをたえ",
+47:"やへむぐら しげれるやどの さびしきに",
+48:"かぜをいたみ いはうつなみの おのれのみ",
+49:"みかきもり ゑじのたくひの よるはもえ",
+50:"きみがため をしからざりし いのちさへ",
+51:"かくとだに えやはいぶきの さしもぐさ",
+52:"あけぬれば くるるものとは しりながら",
+53:"なげきつつ ひとりぬるよの あくるまは",
+54:"わすれじの ゆくすゑまでは かたければ",
+55:"たきのおとは たえてひさしく なりぬれど",
+56:"あらざらむ このよのほかの おもひでに",
+57:"めぐりあひて みしやそれとも わかぬまに",
+58:"ありまやま ゐなのささはら かぜふけば",
+59:"やすらはで ねなましものを さよふけて",
+60:"おほえやま いくののみちの とほければ",
+61:"いにしへの ならのみやこの やへざくら",
+62:"よをこめて とりのそらねは はかるとも",
+63:"いまはただ おもひたえなむ とばかりを",
+64:"あさぼらけ うぢのかはぎり たえだえに",
+65:"うらみわび ほさぬそでだに あるものを",
+66:"もろともに あはれとおもへ やまざくら",
+67:"はるのよの ゆめばかりなる たまくらに",
+68:"こころにも あらでうきよに ながらへば",
+69:"あらしふく みむろのやまの もみぢばは",
+70:"さびしさに やどをたちいでて ながむれば",
+71:"ゆふされば かどたのいなば おとづれて",
+72:"おとにきく たかしのはまの あだなみは",
+73:"たかさごの をのへのさくら さきにけり",
+74:"うかりける ひとをはつせの やまおろしよ",
+75:"ちぎりおきし させもがつゆを いのちにて",
+76:"わたのはら こぎいでてみれば ひさかたの",
+77:"せをはやみ いはにせかるる たきがはの",
+78:"あはぢしま かよふちどりの なくこゑに",
+79:"あきかぜに たなびくくもの たえまより",
+80:"ながからむ こころもしらず くろかみの",
+81:"ほととぎす なきつるかたを ながむれば",
+82:"おもひわび さてもいのちは あるものを",
+83:"よのなかよ みちこそなけれ おもひいる",
+84:"ながらへば またこのごろや しのばれむ",
+85:"よもすがら ものおもふころは あけやらぬ",
+86:"なげけとて つきやはものを おもはする",
+87:"むらさめの つゆもまだひぬ まきのはに",
+88:"なにはえの あしのかりねの ひとよゆゑ",
+89:"たまのをよ たえなばたえね ながらへば",
+90:"みせばやな をじまのあまの そでだにも",
+91:"きりぎりす なくやしもよの さむしろに",
+92:"わがそでは しほひにみえぬ おきのいしの",
+93:"よのなかは つねにもがもな なぎさこぐ",
+94:"みよしのの やまのあきかぜ さよふけて",
+95:"おほけなく うきよのたみに おほふかな",
+96:"はなさそふ あらしのにはの ゆきならで",
+97:"こぬひとを まつほのうらの ゆふなぎに",
+98:"かぜそよぐ ならのをがはの ゆふぐれは",
+99:"ひともをし ひともうらめし あぢきなく",
+100:"ももしきや ふるきのきばの しのぶにも"
+};
+
+/* ---------- 解説（やさしい現代語訳。諸説ある歌は代表的な解釈） ---------- */
+var MEANING = {
+1:"秋の田のそばの仮小屋は、屋根の苫の編み目があらいので、私の袖は夜露にぬれ続けている。",
+2:"春が過ぎて夏が来たらしい。夏になると白い衣を干すという天の香具山に、白い衣が干してあるよ。",
+3:"山鳥の垂れ下がった長い尾のように長く続く秋の夜を、ひとりで寝ることになるのだろうか。",
+4:"田子の浦に出て眺めると、真っ白な富士の高い峰に、雪がしきりに降り続いている。",
+5:"奥山で紅葉を踏み分けて鳴く鹿の声を聞くとき、秋はいっそう悲しく感じられる。",
+6:"カササギが渡した橋(宮中の階段)に霜が白く降りているのを見ると、夜もすっかり更けたのだなあ。",
+7:"大空をふり仰いで見ると、故郷の春日にある三笠の山に出ていたのと同じ月が出ているなあ。",
+8:"私の庵は都の東南にあり、こうして穏やかに暮らしている。なのに世を憂いて宇治山に逃れ住んでいる、と人は言うようだ。",
+9:"桜の花の色はむなしく色あせてしまった。長雨が降る間、物思いにふけっているうちに、私の容色も衰えてしまった。",
+10:"これがあの、東へ行く人も都へ帰る人も、知る人も知らない人も、ここで別れそして出会うという逢坂の関なのだ。",
+11:"広い海原の多くの島々をめざして漕ぎ出したと、都の人々に伝えておくれ、漁師の釣り舟よ。",
+12:"空の風よ、天女たちが通る雲の中の道を吹き閉ざしておくれ。美しい舞姫たちの姿を、もうしばらくとどめておきたい。",
+13:"筑波山の峰から流れ落ちるみなの川が深い淵になるように、私の恋心も積もり積もって深くなった。",
+14:"みちのくのしのぶもじずりの乱れ模様のように、私の心が乱れ始めたのは誰のせいでしょう。あなたのせいなのに。",
+15:"あなたのために春の野に出て若菜を摘む私の袖に、雪がしきりに降りかかっている。",
+16:"お別れして因幡の国へ行きますが、山の峰に生える松のように、あなたが待っていると聞いたなら、すぐに帰ってきましょう。",
+17:"不思議なことが多い神代でも聞いたことがない。竜田川が水を鮮やかな紅色にくくり染めにするなんて。",
+18:"住の江の岸に寄る波、その「よる」ではないが、夜でさえ夢の中の通い路で、あなたは人目を避けて会いに来てくれないのですね。",
+19:"難波潟の蘆の短い節と節の間のような、ほんの短い間でさえ、あなたに逢わずにこの世を過ごせというのでしょうか。",
+20:"こんなに思い悩むなら、今は身を滅ぼしても同じこと。難波の澪標のように、身を尽くしてもあなたに逢いたい。",
+21:"「すぐ行くよ」とあなたが言ったばかりに、九月の長い夜を待ち続け、とうとう有明の月が出るまで待ってしまった。",
+22:"山から風が吹くと、たちまち秋の草木がしおれる。なるほど、だから山風を「嵐(荒らし)」と言うのだな。",
+23:"月を見ると、あれこれと物悲しい気持ちになる。秋は私ひとりのためにあるわけではないのに。",
+24:"今度の旅は、幣を用意する間もありませんでした。手向山の美しい紅葉を、神よ、お心のままにお受け取りください。",
+25:"逢坂山のさねかずらをたぐり寄せるように、人に知られずあなたのもとへ来る方法があればなあ。",
+26:"小倉山の紅葉よ、もし心があるなら、もう一度天皇の行幸があるまで、散らずに待っていておくれ。",
+27:"みかの原を分けて湧き出るいづみ川の名のように、いつ逢ったというので、こんなに恋しいのだろう。",
+28:"山里は冬に、とくにさびしさがまさる。訪れる人も途絶え、草も枯れてしまうと思うと。",
+29:"当て推量で折るなら折ってみようか。初霜が一面に降りて、見分けがつかなくなった白菊の花を。",
+30:"有明の月がそっけなく見えた、あの別れの時から、夜明け前ほどつらいものはなくなった。",
+31:"夜がほのぼのと明けるころ、有明の月かと思うほど、吉野の里に白く降り積もっている雪よ。",
+32:"山の川に風がかけた柵とは、流れきれずにたまっている紅葉のことだったのだなあ。",
+33:"日の光がのどかな春の日に、どうして落ち着いた心もなく、桜の花は散っていくのだろう。",
+34:"誰を親しい友としようか。長生きの高砂の松でさえ、昔からの友ではないのに。",
+35:"人の心は、さあどうでしょう、分かりません。けれど、昔なじみのこの里では、花だけは昔と変わらず香っています。",
+36:"夏の夜はまだ宵のうちに明けてしまったが、月は雲のどのあたりに宿っているのだろう。",
+37:"草の上の白露に風がしきりに吹きつける秋の野では、糸に通していない真珠がばらばらに散るようだ。",
+38:"あなたに忘れられる私の身はなんとも思いません。ただ、神にまで永遠の愛を誓ったあなたが、罰で命を落とすのが惜しいのです。",
+39:"浅茅の生える小野の篠原のように、忍んでも忍びきれないほど、どうしてこんなにあなたが恋しいのだろう。",
+40:"隠していたのに、顔色に出てしまった私の恋。「何か物思いをしているのか」と人に尋ねられるほどに。",
+41:"恋をしているという私の噂が、早くもたってしまった。誰にも知られないよう、思い始めたばかりなのに。",
+42:"固く約束しましたね。涙でぬれた袖をしぼりながら、末の松山を波が越えないように、心変わりはしないと。それなのに。",
+43:"あなたと逢って契りを交わした後の恋しさに比べれば、以前の物思いなど、ないも同然でした。",
+44:"逢うことがまったくなければ、かえって、あなたのつれなさも自分の身も恨まずにすんだだろうに。",
+45:"私を哀れんでくれる人は思い浮かばない。このまま、むなしく死んでしまうにちがいない。",
+46:"由良の海峡を渡る舟人が舵を失って漂うように、行方も分からない恋の道であることよ。",
+47:"八重むぐらが茂って荒れた寂しい宿には、訪れる人は誰もいないが、秋だけはやって来た。",
+48:"風が激しいので岩に打ちつける波が砕けるように、私だけが心砕けて物思いにふけるこの頃だ。",
+49:"宮門を守る衛士のたく火が夜は燃え昼は消えるように、私の恋心も夜は燃え、昼は消え入るばかりで物思いにふけっている。",
+50:"あなたのためなら惜しくないと思っていた命だが、逢えた今は、長く生きたいと思うようになった。",
+51:"こんなに思っているとさえ言えません。伊吹山のさしも草のように燃える私の思いを、あなたはご存じないでしょう。",
+52:"夜が明ければまた日が暮れる、つまりあなたに逢えるとは知っていても、やはり恨めしい明け方の別れですよ。",
+53:"ひとりで寝る夜が明けるまでが、どれほど長いものか、あなたはご存じでしょうか。",
+54:"いつまでも忘れないというあなたの約束は、遠い将来まで当てにできないので、いっそ今日限りの命であってほしい。",
+55:"滝の音は絶えてから久しくなったが、その名声は流れ伝わって、今もなお聞こえている。",
+56:"私はもうすぐこの世を去るでしょう。あの世での思い出に、もう一度だけあなたにお逢いしたい。",
+57:"久しぶりに会って、あなたかどうかも見分けられないうちに、雲に隠れる夜の月のようにあわただしく帰ってしまいましたね。",
+58:"有馬山のふもとの猪名の笹原に風が吹けば、笹がそよぐ。そうです、どうしてあなたを忘れたりしましょうか。",
+59:"ためらわずに寝てしまえばよかったのに。あなたを待つうちに夜が更け、西に傾く月を見てしまいました。",
+60:"大江山を越え生野を通る道は遠いので、まだ天の橋立を踏んだこともなく、母からの手紙も見ていません。",
+61:"昔の奈良の都の八重桜が、今日は九重の宮中で美しく咲き誇っています。",
+62:"夜明け前に鶏の鳴きまねでだまそうとしても、逢坂の関は決して通しませんよ。(あなたには逢いません)",
+63:"今となっては、あなたをあきらめるということだけを、人づてではなく直接お話しする方法があればなあ。",
+64:"夜がほのぼのと明けるころ、宇治川の川霧が途切れ途切れになり、その間から網代木が次々と現れてくる。",
+65:"恨んで涙で乾く間もない袖さえ惜しいのに、恋のために朽ちてしまう私の評判が、なお惜しい。",
+66:"私があなたを思うように、あなたも私を思っておくれ、山桜よ。ここには花のほかに、私の気持ちを知る人はいないのだ。",
+67:"春の夜の短い夢のようなはかない戯れに、腕を借りたせいで、つまらない噂が立つのは惜しいことです。",
+68:"心ならずもこのつらい世を生き長らえたなら、きっと恋しく思い出すだろう、この夜更けの月を。",
+69:"嵐が吹く三室山のもみじ葉は、竜田川に散って、錦のような美しい模様をなしている。",
+70:"寂しさのあまり家を出てあたりを眺めると、どこも同じように寂しい秋の夕暮れだ。",
+71:"夕方になると、門前の田の稲の葉をさわさわと鳴らして、蘆ぶきの粗末な小屋に秋風が吹いてくる。",
+72:"評判高い高師の浜のいたずら波のような、浮気なあなたの言葉は心にかけますまい。涙で袖をぬらしたくないから。",
+73:"高い山の峰の桜が咲いたなあ。手前の山の霞よ、どうか立たないでおくれ。",
+74:"私につれなかった人を、初瀬の観音に祈ったけれど、山おろしよ、あのように激しくなれとは祈らなかったのに。",
+75:"約束してくださった「させも草の露のようなありがたい言葉」を命のよりどころにしていたのに、ああ、今年の秋もむなしく過ぎてゆく。",
+76:"大海原に漕ぎ出して眺めると、雲と見分けがつかないほど、沖の白波が立っている。",
+77:"川の瀬の流れが速くて岩にせき止められた滝川が、分かれてもまた合流するように、別れてもいつか必ずあなたと逢おう。",
+78:"淡路島に通う千鳥の鳴く声で、幾夜目を覚ましたことか、須磨の関守は。",
+79:"秋風にたなびく雲の切れ間からもれ出る月の光の、なんと澄みきって明るいことよ。",
+80:"あなたの気持ちが末永いものかどうか分かりません。黒髪が乱れるように、今朝は心乱れて物思いにふけっています。",
+81:"ほととぎすが鳴いたほうを眺めると、そこにはただ有明の月が残っているだけだった。",
+82:"つらさに思い悩んでも、それでも命はあるのに、その憂さに耐えられずこぼれるのは涙だなあ。",
+83:"世の中には、つらさから逃れる道はない。思いつめて入った山の奥でさえ、鹿が悲しげに鳴いている。",
+84:"生き長らえたなら、このごろのこともなつかしく思い出されるのだろうか。つらいと思った昔が、今は恋しいのだから。",
+85:"一晩中物思いにふけるころは、夜がなかなか明けず、寝室の戸のすき間までが無情に思われる。",
+86:"嘆けと言って月が私に物思いをさせるのだろうか。いや、そうではないのに、月のせいにして流れる私の涙よ。",
+87:"にわか雨が通り過ぎ、まだ露も乾かない真木の葉に、霧が立ちのぼる秋の夕暮れだ。",
+88:"難波江の蘆の刈り根の一節のような、たった一夜の仮寝のために、身を尽くして一生恋い続けるのでしょうか。",
+89:"私の命よ、絶えるなら絶えてしまえ。生き長らえると、耐え忍ぶ心が弱まって、恋が人に知られてしまうから。",
+90:"雄島の漁師の袖でさえ、波にぬれても色は変わらないのに、私の袖は血の涙で色が変わってしまいました。お見せしたいものです。",
+91:"こおろぎが鳴く霜の降る寒い夜、むしろに衣の片袖を敷いて、ひとりで寝るのだろうか。",
+92:"私の袖は、引き潮のときも見えない沖の石のように、人は知らないが、涙で乾く間もない。",
+93:"世の中がいつまでも変わらないでほしい。渚を漕ぐ漁師の小舟が綱手で引かれていく、そのありふれた風景がしみじみ愛しい。",
+94:"吉野の山に秋風が吹く夜更け、古い都の里は寒々として、衣を打つ砧の音が聞こえてくる。",
+95:"身の程知らずながら、つらい世の人々を、比叡山に住む私の墨染の袖で覆い守ってやりたい。",
+96:"桜の花を誘って散らす嵐の吹く庭は、花が雪のように降るが、本当に古りゆく(年老いていく)のは、雪ではなく私自身なのだ。",
+97:"来ない人を待つ松帆の浦の夕なぎのころ、焼かれる藻塩のように、私の身も恋い焦がれて待ち続けている。",
+98:"風がそよそよと楢の葉を鳴らす、ならの小川の夕暮れは、もう秋のようだが、みそぎだけが夏のしるしだ。",
+99:"人をいとおしくも、人を恨めしくも思う。つまらなく世を思うがゆえに、物思いをするこの身は。",
+100:"宮中の古い軒端に生えるしのぶ草を見るにつけても、いくら偲んでも偲びつくせないのは、昔の御代であることだ。"
+};
+
+/* ---------- 苦手ノート（localStorage） ---------- */
+var WEAK_KEY = "hyakuninIsshu_weakList_v1";
+function loadWeak(){
+  try{
+    var raw = localStorage.getItem(WEAK_KEY);
+    if(!raw) return [];
+    var arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(id){ return POEM_BY_ID[id]; });
+  }catch(e){ return []; }
+}
+function saveWeak(list){
+  try{ localStorage.setItem(WEAK_KEY, JSON.stringify(list)); }catch(e){}
+}
+function addWeak(id){
+  var list = loadWeak();
+  if(list.indexOf(id) === -1){ list.push(id); saveWeak(list); }
+  refreshWeakCount();
+}
+function removeWeak(id){
+  var list = loadWeak().filter(function(x){ return x!==id; });
+  saveWeak(list);
+  refreshWeakCount();
+}
+function refreshWeakCount(){
+  var n = loadWeak().length;
+  document.getElementById("weak-count").textContent = String(n);
+  document.getElementById("weak-start-btn").disabled = (n===0);
+}
+
+/* ---------- ユーティリティ ---------- */
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function sampleOthers(poem, n){
+  var pool = POEMS.filter(function(p){ return p.id!==poem.id; });
+  return shuffle(pool).slice(0,n);
+}
+
+/* ---------- 問題生成 ---------- */
+function buildQuestion(poem, mode){
+  if(mode==="kami2shimo"){
+    var others = sampleOthers(poem,3);
+    var choices = shuffle([poem.shimo].concat(others.map(function(p){return p.shimo;})));
+    return {
+      modeLabel:"上の句 → 下の句",
+      questionText: poem.kami,
+      choices: choices,
+      correct: poem.shimo,
+      meta: poem.id+"番 "+poem.author
+    };
+  }
+  if(mode==="shimo2kami"){
+    var others2 = sampleOthers(poem,3);
+    var choices2 = shuffle([poem.kami].concat(others2.map(function(p){return p.kami;})));
+    return {
+      modeLabel:"下の句 → 上の句",
+      questionText: poem.shimo,
+      choices: choices2,
+      correct: poem.kami,
+      meta: poem.id+"番 "+poem.author
+    };
+  }
+  if(mode==="author"){
+    var others3 = sampleOthers(poem,3);
+    var choices3 = shuffle([poem.author].concat(others3.map(function(p){return p.author;})));
+    return {
+      modeLabel:"作者を選ぶ",
+      questionText: poem.kami+"\n"+poem.shimo,
+      choices: choices3,
+      correct: poem.author,
+      meta: poem.id+"番"
+    };
+  }
+  if(mode==="fill"){
+    var useKami = Math.random()<0.5;
+    var text = useKami ? poem.kami : poem.shimo;
+    var maxLen = Math.min(7, text.length-2);
+    var minLen = Math.min(4, maxLen);
+    var blankLen = randInt(minLen, Math.max(minLen,maxLen));
+    var startMax = text.length - blankLen;
+    var start = randInt(0, Math.max(0,startMax));
+    var blank = text.slice(start, start+blankLen);
+    var displayed = text.slice(0,start) + "《" + "○".repeat(blankLen) + "》" + text.slice(start+blankLen);
+    var fullDisplay = useKami ? (displayed+"\n"+poem.shimo) : (poem.kami+"\n"+displayed);
+
+    // 距離を持つダミー候補（他の歌の同じ側の句から同じ長さで切り出す）
+    var distractPool = sampleOthers(poem,6);
+    var distractors = [];
+    for(var i=0;i<distractPool.length && distractors.length<3;i++){
+      var dp = distractPool[i];
+      var dtext = useKami ? dp.kami : dp.shimo;
+      if(dtext.length < blankLen) continue;
+      var dstart = randInt(0, dtext.length-blankLen);
+      var cand = dtext.slice(dstart, dstart+blankLen);
+      if(cand!==blank && distractors.indexOf(cand)===-1){
+        distractors.push(cand);
+      }
+    }
+    while(distractors.length<3){
+      var extra = POEMS[randInt(0,99)];
+      var etext = useKami ? extra.kami : extra.shimo;
+      if(etext.length>=blankLen){
+        var es = randInt(0, etext.length-blankLen);
+        var ec = etext.slice(es, es+blankLen);
+        if(ec!==blank && distractors.indexOf(ec)===-1) distractors.push(ec);
+      }
+    }
+    var choices4 = shuffle([blank].concat(distractors));
+    return {
+      modeLabel:"穴埋め問題（"+(useKami?"上の句":"下の句")+"）",
+      questionText: fullDisplay,
+      choices: choices4,
+      correct: blank,
+      meta: poem.id+"番 "+poem.author
+    };
+  }
+}
+
+/* ---------- 状態 ---------- */
+var state = {
+  mode:null,
+  rangeKey:null,
+  isWeakReview:false,
+  queue:[],       // poem配列（出題順）
+  index:0,
+  score:0,
+  missedIds:[],
+  currentQuestion:null,
+  answered:false
+};
+
+/* ---------- 画面切替 ---------- */
+function showScreen(name){
+  if(name!=="screen-listen" && ("speechSynthesis" in window)){
+    try{ speechSynthesis.cancel(); }catch(e){}
+  }
+  ["screen-home","screen-quiz","screen-result","screen-weak-manage","screen-listen"].forEach(function(id){
+    document.getElementById(id).classList.toggle("hidden", id!==name);
+  });
+  window.scrollTo(0,0);
+}
+
+/* ---------- 読み上げ（TTS） ---------- */
+var ttsSupported = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
+var cachedJaVoice = null;
+function pickJaVoice(){
+  if(!ttsSupported) return null;
+  var voices = [];
+  try{ voices = speechSynthesis.getVoices() || []; }catch(e){ voices = []; }
+  if(voices.length===0) return null;
+  var ja = voices.filter(function(v){ return /^ja/i.test(v.lang); });
+  if(ja.length===0) return null;
+  var preferred = ja.filter(function(v){ return /kyoko|otoya/i.test(v.name); })[0];
+  return preferred || ja[0];
+}
+if(ttsSupported){
+  try{
+    speechSynthesis.onvoiceschanged = function(){ cachedJaVoice = pickJaVoice(); };
+    cachedJaVoice = pickJaVoice();
+  }catch(e){}
+}
+function speakOnePhrase(phrase, onDone){
+  try{
+    var utter = new SpeechSynthesisUtterance(phrase);
+    utter.lang = "ja-JP";
+    if(cachedJaVoice) utter.voice = cachedJaVoice;
+    utter.rate = 0.82;
+    utter.pitch = 1.0;
+    var done = false;
+    var finish = function(){
+      if(done) return; done = true;
+      clearTimeout(fallbackTimer);
+      if(onDone) onDone();
+    };
+    // iOS Safari が onend を発火し損ねる場合への保険
+    var fallbackTimer = setTimeout(finish, Math.max(2500, phrase.length*450));
+    utter.onend = finish;
+    utter.onerror = finish;
+    speechSynthesis.speak(utter);
+  }catch(e){
+    if(onDone) onDone();
+  }
+}
+// スペース区切り（5-7-5の句の切れ目）で一拍おいて読む
+var PHRASE_PAUSE_MS = 350;
+function speakText(text, onDone){
+  if(!ttsSupported){
+    if(onDone) onDone();
+    return;
+  }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var phrases = String(text).split(/\s+/).filter(Boolean);
+  if(phrases.length===0){
+    if(onDone) onDone();
+    return;
+  }
+  var i = 0;
+  function next(){
+    if(i >= phrases.length){
+      if(onDone) onDone();
+      return;
+    }
+    var phrase = phrases[i];
+    i++;
+    speakOnePhrase(phrase, function(){
+      if(i < phrases.length){
+        setTimeout(next, PHRASE_PAUSE_MS);
+      }else{
+        if(onDone) onDone();
+      }
+    });
+  }
+  next();
+}
+
+/* ---------- ホーム画面 ---------- */
+var selectedMode = null;
+var selectedRange = null;
+
+document.getElementById("mode-grid").addEventListener("click", function(e){
+  var btn = e.target.closest(".choice-btn");
+  if(!btn) return;
+  selectedMode = btn.getAttribute("data-mode");
+  Array.prototype.forEach.call(document.querySelectorAll("#mode-grid .choice-btn"), function(b){
+    b.classList.toggle("selected", b===btn);
+  });
+  updateStartBtn();
+});
+
+document.getElementById("range-grid").addEventListener("click", function(e){
+  var btn = e.target.closest(".range-btn");
+  if(!btn) return;
+  selectedRange = btn.getAttribute("data-range");
+  Array.prototype.forEach.call(document.querySelectorAll("#range-grid .range-btn"), function(b){
+    b.classList.toggle("selected", b===btn);
+  });
+  updateStartBtn();
+});
+
+function updateStartBtn(){
+  document.getElementById("start-btn").disabled = !(selectedMode && selectedRange);
+}
+
+function rangeToPoems(rangeKey){
+  if(rangeKey==="all") return POEMS.slice();
+  var parts = rangeKey.split("-");
+  var lo = parseInt(parts[0],10), hi = parseInt(parts[1],10);
+  return POEMS.filter(function(p){ return p.id>=lo && p.id<=hi; });
+}
+
+document.getElementById("start-btn").addEventListener("click", function(){
+  if(!selectedMode || !selectedRange) return;
+  startQuiz(selectedMode, rangeToPoems(selectedRange), false, selectedRange);
+});
+
+document.getElementById("weak-start-btn").addEventListener("click", function(){
+  var ids = loadWeak();
+  if(ids.length===0) return;
+  var poems = ids.map(function(id){ return POEM_BY_ID[id]; }).filter(Boolean);
+  var mode = selectedMode || "kami2shimo";
+  startQuiz(mode, poems, true, "苦手ノート");
+});
+
+document.getElementById("open-weak-manage").addEventListener("click", function(){
+  renderWeakManage();
+  showScreen("screen-weak-manage");
+});
+document.getElementById("weak-manage-back").addEventListener("click", function(){
+  showScreen("screen-home");
+});
+
+/* ---------- クイズ開始 ---------- */
+function startQuiz(mode, poems, isWeakReview, rangeLabel){
+  state.mode = mode;
+  state.isWeakReview = isWeakReview;
+  state.rangeKey = rangeLabel;
+  state.queue = shuffle(poems);
+  state.index = 0;
+  state.score = 0;
+  state.missedIds = [];
+  showScreen("screen-quiz");
+  renderQuestion();
+}
+
+function modeLabelJa(mode){
+  return {kami2shimo:"上の句 → 下の句", shimo2kami:"下の句 → 上の句", fill:"穴埋め問題", author:"作者を選ぶ"}[mode] || "";
+}
+
+function renderQuestion(){
+  state.answered = false;
+  state.missedThis = false;
+  var poem = state.queue[state.index];
+  var q = buildQuestion(poem, state.mode);
+  state.currentQuestion = q;
+
+  document.getElementById("quiz-mode-tag").textContent = q.modeLabel;
+  document.getElementById("quiz-progress-text").textContent = (state.index+1)+" / "+state.queue.length;
+  document.getElementById("quiz-score-text").textContent = "正解 "+state.score;
+  document.getElementById("progress-bar").style.width = Math.round((state.index/state.queue.length)*100)+"%";
+
+  document.getElementById("question-text").textContent = q.questionText;
+
+  var wrap = document.getElementById("answers-wrap");
+  wrap.innerHTML = "";
+  q.choices.forEach(function(choiceText){
+    var b = document.createElement("button");
+    b.className = "answer-btn";
+    b.textContent = choiceText;
+    b.addEventListener("click", function(){ onAnswer(choiceText, b); });
+    wrap.appendChild(b);
+  });
+
+  document.getElementById("feedback-text").textContent = "";
+  document.getElementById("feedback-text").className = "feedback";
+  document.getElementById("explain-box").classList.add("hidden");
+  document.getElementById("next-btn").classList.add("hidden");
+}
+
+/* 正解するまで何度でも選べる方式。
+   まちがえたボタンは赤のまま残り、正解したら解説と「次の問題へ」を出す。
+   スコアに数えるのは1回目で正解したときだけ。 */
+function onAnswer(choiceText, btnEl){
+  if(state.answered) return;                       // すでに正解済み
+  if(btnEl.classList.contains("wrong")) return;    // 押し済みの不正解ボタンは無視
+  var q = state.currentQuestion;
+  var poem = state.queue[state.index];
+  var isCorrect = (choiceText === q.correct);
+  var fb = document.getElementById("feedback-text");
+
+  if(!isCorrect){
+    btnEl.classList.add("wrong");
+    fb.textContent = "違うよ。もう一度考えてみよう。";
+    fb.className = "feedback ng";
+    if(!state.missedThis){
+      state.missedThis = true;
+      state.missedIds.push(poem.id);
+      addWeak(poem.id);
+    }
+    return;
+  }
+
+  // 正解
+  state.answered = true;
+  btnEl.classList.add("correct");
+  Array.prototype.forEach.call(document.querySelectorAll("#answers-wrap .answer-btn"), function(b){
+    if(!b.classList.contains("correct") && !b.classList.contains("wrong")) b.classList.add("disabled");
+  });
+  if(!state.missedThis){
+    state.score++;
+    if(state.isWeakReview){ removeWeak(poem.id); }
+    fb.textContent = "○ 正解！";
+  }else{
+    fb.textContent = "○ 正解！（次はまちがえないようにしよう）";
+  }
+  fb.className = "feedback ok";
+
+  // 解説（歌全体・読み・作者）
+  document.getElementById("explain-no").textContent = poem.id+"番　"+poem.author;
+  document.getElementById("explain-kami").textContent = poem.kami;
+  document.getElementById("explain-shimo").textContent = poem.shimo;
+  document.getElementById("explain-yomi").textContent = (KAMI_YOMI[poem.id] || "");
+  document.getElementById("explain-meaning").textContent = "【意味】" + (MEANING[poem.id] || "");
+  document.getElementById("explain-box").classList.remove("hidden");
+
+  document.getElementById("quiz-score-text").textContent = "正解 "+state.score;
+  document.getElementById("progress-bar").style.width = Math.round(((state.index+1)/state.queue.length)*100)+"%";
+  document.getElementById("next-btn").classList.remove("hidden");
+}
+
+document.getElementById("next-btn").addEventListener("click", function(){
+  state.index++;
+  if(state.index >= state.queue.length){
+    renderResult();
+    showScreen("screen-result");
+  }else{
+    renderQuestion();
+  }
+});
+
+document.getElementById("quit-quiz-btn").addEventListener("click", function(){
+  showScreen("screen-home");
+});
+
+/* ---------- 結果画面 ---------- */
+function renderResult(){
+  document.getElementById("result-score-num").textContent = state.score;
+  document.getElementById("result-score-total").textContent = state.queue.length;
+
+  var rate = state.queue.length ? state.score/state.queue.length : 0;
+  var comment;
+  if(rate===1) comment = "満点！お見事です。";
+  else if(rate>=0.8) comment = "よくできました！あと少し！";
+  else if(rate>=0.5) comment = "だいぶ覚えてきました。苦手ノートで復習しよう。";
+  else comment = "まずは苦手ノートを中心に復習してみましょう。";
+  document.getElementById("result-comment").textContent = comment;
+
+  var wrap = document.getElementById("result-miss-wrap");
+  wrap.innerHTML = "";
+  if(state.missedIds.length>0){
+    var title = document.createElement("div");
+    title.className = "section-label";
+    title.textContent = "まちがえた歌（苦手ノートに追加済み）";
+    wrap.appendChild(title);
+    var list = document.createElement("div");
+    list.className = "miss-list";
+    state.missedIds.forEach(function(id){
+      var p = POEM_BY_ID[id];
+      var item = document.createElement("div");
+      item.className = "miss-item";
+      item.innerHTML =
+        '<span class="mi-no">'+p.id+'番</span>'+
+        '<div class="mi-kami">'+p.kami+'</div>'+
+        '<div class="mi-shimo">'+p.shimo+'</div>'+
+        '<div class="mi-author">'+p.author+'</div>';
+      list.appendChild(item);
+    });
+    wrap.appendChild(list);
+  }
+  refreshWeakCount();
+}
+
+document.getElementById("result-home-btn").addEventListener("click", function(){
+  showScreen("screen-home");
+});
+document.getElementById("result-retry-btn").addEventListener("click", function(){
+  var poems = state.isWeakReview ? loadWeak().map(function(id){return POEM_BY_ID[id];}).filter(Boolean) : rangeToPoems(selectedRange);
+  if(poems.length===0){ showScreen("screen-home"); return; }
+  startQuiz(state.mode, poems, state.isWeakReview, state.rangeKey);
+});
+
+/* ---------- 読み上げ練習画面 ---------- */
+var listenState = { rangeKey:null, queue:[], index:0 };
+
+function currentListenPoem(){
+  return listenState.queue[listenState.index];
+}
+
+function startListen(rangeKey){
+  listenState.rangeKey = rangeKey;
+  listenState.queue = shuffle(rangeToPoems(rangeKey));
+  listenState.index = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("#listen-tabs .listen-tab"), function(b){
+    b.classList.toggle("selected", b.getAttribute("data-range")===rangeKey);
+  });
+  renderListenItem(true);
+}
+
+function renderListenItem(autoplay){
+  var poem = currentListenPoem();
+  if(!poem) return;
+  document.getElementById("listen-progress").textContent = (listenState.index+1)+" / "+listenState.queue.length;
+  document.getElementById("listen-reveal").classList.add("hidden");
+  document.getElementById("listen-play-btn").textContent = "🔊 上の句を読み上げる";
+  document.getElementById("listen-play-btn").disabled = false;
+  document.getElementById("listen-status").textContent = "";
+  document.getElementById("listen-no-tts").classList.toggle("hidden", ttsSupported);
+  if(!ttsSupported){
+    // 読み上げ非対応端末では、代わりにすぐ答えを表示する
+    revealListenAnswer(poem);
+  }else if(autoplay){
+    playCurrentListen();
+  }
+}
+
+function revealListenAnswer(poem){
+  var reveal = document.getElementById("listen-reveal");
+  reveal.classList.remove("hidden");
+  document.getElementById("listen-kami-text").textContent = poem.kami;
+  document.getElementById("listen-shimo-text").textContent = poem.shimo;
+  document.getElementById("listen-meta-text").textContent = poem.id+"番　"+poem.author;
+  document.getElementById("listen-meaning-text").textContent = "【意味】" + (MEANING[poem.id] || "");
+}
+
+function playCurrentListen(){
+  var poem = currentListenPoem();
+  if(!poem || !ttsSupported) return;
+  var playBtn = document.getElementById("listen-play-btn");
+  playBtn.disabled = true;
+  document.getElementById("listen-status").textContent = "読み上げ中…";
+  speakText(KAMI_YOMI[poem.id] || poem.kami, function(){
+    document.getElementById("listen-status").textContent = "";
+    playBtn.disabled = false;
+    playBtn.textContent = "🔁 もう一度聞く";
+    revealListenAnswer(poem);
+  });
+}
+
+document.getElementById("open-listen-btn").addEventListener("click", function(){
+  showScreen("screen-listen");
+  startListen(listenState.rangeKey || "1-20");
+});
+
+document.getElementById("listen-tabs").addEventListener("click", function(e){
+  var btn = e.target.closest(".listen-tab");
+  if(!btn) return;
+  startListen(btn.getAttribute("data-range"));
+});
+
+document.getElementById("listen-play-btn").addEventListener("click", function(){
+  playCurrentListen();
+});
+
+document.getElementById("listen-next-btn").addEventListener("click", function(){
+  listenState.index++;
+  if(listenState.index >= listenState.queue.length){
+    listenState.queue = shuffle(listenState.queue);
+    listenState.index = 0;
+  }
+  renderListenItem(true);
+});
+
+document.getElementById("listen-back-btn").addEventListener("click", function(){
+  showScreen("screen-home");
+});
+
+/* ---------- 苦手ノート管理画面 ---------- */
+function renderWeakManage(){
+  var ids = loadWeak();
+  var wrap = document.getElementById("weak-manage-list");
+  wrap.innerHTML = "";
+  if(ids.length===0){
+    var empty = document.createElement("div");
+    empty.className = "empty-note";
+    empty.textContent = "苦手ノートはまだ空です。クイズでまちがえると自動で追加されます。";
+    wrap.appendChild(empty);
+    return;
+  }
+  ids.slice().sort(function(a,b){return a-b;}).forEach(function(id){
+    var p = POEM_BY_ID[id];
+    if(!p) return;
+    var item = document.createElement("div");
+    item.className = "wn-item";
+    item.innerHTML =
+      '<div class="wn-text">'+
+        '<div class="wn-kami">'+p.id+'. '+p.kami+'</div>'+
+        '<div class="wn-shimo">'+p.shimo+'</div>'+
+        '<div class="wn-author">'+p.author+'</div>'+
+      '</div>'+
+      '<button class="wn-remove">削除</button>';
+    item.querySelector(".wn-remove").addEventListener("click", function(){
+      removeWeak(id);
+      renderWeakManage();
+    });
+    wrap.appendChild(item);
+  });
+}
+
+/* ---------- 初期化 ---------- */
+refreshWeakCount();
+showScreen("screen-home");
+
+})();
+</script>
+</body>
+</html>
